@@ -246,7 +246,6 @@ open class Textos(val codigo: String, val nombre: String, val locale: Locale) {
     open val tipoRapidaAyuda = "Con las comidas"
     open val tipoBasal = "Lenta"
     open val tipoBasalAyuda = "Una o dos veces al día"
-    open val habituales = "Habituales"
     open val habitualesRapidas = "Rápidas"
     open val habitualesBasales = "Lentas"
     open val habitualesAyuda = "Toca una para rellenar el formulario. Luego puedes cambiarlo todo."
@@ -257,7 +256,7 @@ object Idiomas {
     @Volatile var actual: Textos = Es
 
     /** Los idiomas de la app; el español primero. */
-    val todos: List<Textos> by lazy { listOf(Es) }
+    val todos: List<Textos> by lazy { listOf(Es, En, Ca, Eu, Gl, Fr, De, It, Pt) }
 
     /** El del código guardado en Ajustes o, si no hay, el del móvil; si el móvil está en otro idioma, inglés. */
     fun elegir(codigoGuardado: String?, delMovil: Locale = Locale.getDefault()): Textos =
