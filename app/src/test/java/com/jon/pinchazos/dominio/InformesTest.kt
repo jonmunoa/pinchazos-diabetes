@@ -74,7 +74,7 @@ class InformesTest {
         val r = Informes.resumen(lista, Periodo.SIETE_DIAS, hoy, zona)
         assertEquals(2, r.pinchazos)
         assertEquals(7.0, r.unidades, 0.0)
-        assertEquals((5.0 + 3.0) / 7, r.mediaDiaria, 1e-9) // 8 u en los 7 días completos
+        assertEquals((5.0 + 3.0) / 2, r.mediaDiaria, 1e-9) // 8 u en los 2 días completos con registros (hace 7 y hace 6)
     }
 
     @Test
@@ -87,28 +87,48 @@ class InformesTest {
     }
 
     @Test
-    fun mediaDiariaNoCuentaDiasAnterioresAlPrimerRegistro() {
+    fun laMediaSoloCuentaLosDiasConRegistros() {
         val lista = listOf(p(haceDias(2), "08:00", 3.0), p(hoy, "08:00", 3.0))
         val r = Informes.resumen(lista, Periodo.SIETE_DIAS, hoy, zona)
         assertEquals(6.0, r.unidades, 0.0)
-        assertEquals(1.5, r.mediaDiaria, 1e-9) // 3 u en los 2 días completos desde el primer registro (hace 2 y ayer)
+        assertEquals(3.0, r.mediaDiaria, 1e-9) // el único día completo con registros es hace 2: 3 u
     }
 
     @Test
-    fun mediaDiariaDeTreintaDiasConHuecosDivideEntreTodosLosDias() {
+    fun unDiaSinRegistrosNoBajaLaMediaACero() {
+        // Con 30 días: hace 10 días sí se apuntó y los demás no; no es que se pusiera 0 u esos días.
         val lista = listOf(p(haceDias(60), "08:00", 1.0), p(haceDias(10), "08:00", 6.0), p(hoy, "08:00", 6.0))
         val r = Informes.resumen(lista, Periodo.TREINTA_DIAS, hoy, zona)
         assertEquals(2, r.pinchazos)
-        assertEquals(0.2, r.mediaDiaria, 1e-9) // 6 u / 30 días completos
+        assertEquals(6.0, r.mediaDiaria, 1e-9)
     }
 
     @Test
-    fun resumenDeTodoDivideDesdeElPrimerRegistroSinContarHoy() {
-        val lista = listOf(p(haceDias(9), "08:00", 2.0), p(hoy, "08:00", 4.0))
+    fun resumenDeTodoPromediaLosDiasCompletosConRegistros() {
+        val lista = listOf(p(haceDias(9), "08:00", 2.0), p(haceDias(5), "08:00", 4.0), p(hoy, "08:00", 4.0))
         val r = Informes.resumen(lista, Periodo.TODO, hoy, zona)
-        assertEquals(2, r.pinchazos)
-        assertEquals(6.0, r.unidades, 0.0)
-        assertEquals(2.0 / 9, r.mediaDiaria, 1e-9) // 2 u en los 9 días completos
+        assertEquals(3, r.pinchazos)
+        assertEquals(10.0, r.unidades, 0.0)
+        assertEquals(3.0, r.mediaDiaria, 1e-9) // (2 + 4) u en 2 días con registros
+    }
+
+    @Test
+    fun quienVuelveTrasDiasSinApuntarVeLoDeHoyEnVezDeCero() {
+        // Un registro de hace 20 días y hoy tres pinchazos: la media no puede ser 0 ni "100 % menos".
+        val lista = listOf(p(haceDias(20), "08:00", 4.0), p(hoy, "08:00", 7.0), p(hoy, "14:00", 5.0), p(hoy, "21:00", 9.0))
+        val r = Informes.resumen(lista, Periodo.SIETE_DIAS, hoy, zona)
+        assertEquals(Resumen(3, 21.0, 21.0), r)
+        assertTrue(Informes.mediaSoloConHoy(lista, Periodo.SIETE_DIAS, hoy, zona))
+        assertEquals(null, Informes.comparacion(lista, Periodo.SIETE_DIAS, hoy, zona))
+    }
+
+    @Test
+    fun laMediaNoRecurreAHoySiHayDiasCompletosConRegistros() {
+        val lista = listOf(p(haceDias(1), "08:00", 4.0), p(hoy, "08:00", 7.0))
+        assertEquals(false, Informes.mediaSoloConHoy(lista, Periodo.SIETE_DIAS, hoy, zona))
+        // "Hoy" nunca recurre a nada: es lo de hoy.
+        assertEquals(false, Informes.mediaSoloConHoy(lista, Periodo.HOY, hoy, zona))
+        assertEquals(true, Informes.mediaSoloConHoy(listOf(p(hoy, "08:00", 7.0)), Periodo.TODO, hoy, zona))
     }
 
     @Test

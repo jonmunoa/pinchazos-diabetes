@@ -6,7 +6,6 @@ import com.jon.pinchazos.textos.T
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.temporal.ChronoUnit
 
 enum class Periodo(val dias: Int?) {
     HOY(1),
@@ -112,10 +111,16 @@ object Informes {
     fun resumen(todos: List<Pinchazo>, periodo: Periodo, hoy: LocalDate, zona: ZoneId): Resumen =
         resumenDe(todos, todos, periodo, hoy, zona)
 
+    /** Los días de [desde] a [hasta] (ambos incluidos) en los que hay algún pinchazo de [todos]. */
+    private fun diasConDatos(todos: List<Pinchazo>, desde: LocalDate, hasta: LocalDate, zona: ZoneId): Set<LocalDate> =
+        todos.mapTo(mutableSetOf()) { Formatos.fecha(it.timestamp, zona) }
+            .filterTo(mutableSetOf()) { !it.isBefore(desde) && !it.isAfter(hasta) }
+
     /**
-     * Unidades al día entre [desde] y [hasta] (ambos incluidos) de [subconjunto], sin contar los días
-     * anteriores al primer registro de [todos] (que es lo que da los días de uso). null si ese tramo
-     * es anterior a todo registro.
+     * Unidades al día de [subconjunto] entre [desde] y [hasta] (ambos incluidos), contando **solo los días en
+     * los que se apuntó algo** en [todos]: un día sin ningún registro casi seguro es un día que no se
+     * apuntó, no un día sin insulina, y dividir entre él daría una media de 0 u a quien lleva una semana
+     * sin abrir la app. null si en ese tramo no hay ningún día con registros.
      */
     fun mediaDiariaEn(todos: List<Pinchazo>, subconjunto: List<Pinchazo>, desde: LocalDate, hasta: LocalDate, zona: ZoneId): Double? =
         mediaYDias(todos, subconjunto, desde, hasta, zona)?.first
@@ -126,15 +131,28 @@ object Informes {
         desde: LocalDate,
         hasta: LocalDate,
         zona: ZoneId,
-    ): Pair<Double, Long>? {
-        if (todos.isEmpty()) return null
-        val inicio = maxOf(desde, Formatos.fecha(todos.minOf { it.timestamp }, zona))
-        if (inicio.isAfter(hasta)) return null
-        val dias = ChronoUnit.DAYS.between(inicio, hasta) + 1
-        val unidades = subconjunto
-            .filter { Formatos.fecha(it.timestamp, zona).let { dia -> !dia.isBefore(inicio) && !dia.isAfter(hasta) } }
-            .sumOf { it.dosis }
-        return unidades / dias to dias
+    ): Pair<Double, Int>? {
+        val dias = diasConDatos(todos, desde, hasta, zona)
+        if (dias.isEmpty()) return null
+        val unidades = subconjunto.filter { Formatos.fecha(it.timestamp, zona) in dias }.sumOf { it.dosis }
+        return unidades / dias.size to dias.size
+    }
+
+    /** El tramo de días completos (hasta ayer) con el que se calcula la media de un periodo; null en "Hoy". */
+    private fun tramoDeLaMedia(todos: List<Pinchazo>, periodo: Periodo, hoy: LocalDate, zona: ZoneId): Pair<LocalDate, LocalDate>? {
+        if (periodo == Periodo.HOY || todos.isEmpty()) return null
+        val desde = periodo.dias?.let { hoy.minusDays(it.toLong()) } ?: Formatos.fecha(todos.minOf { it.timestamp }, zona)
+        return desde to hoy.minusDays(1)
+    }
+
+    /**
+     * Si la media de un periodo de varios días tiene que recurrir a lo de hoy porque no hay ningún día
+     * completo con registros (quien acaba de empezar, o vuelve tras días sin apuntar nada).
+     */
+    fun mediaSoloConHoy(todos: List<Pinchazo>, periodo: Periodo, hoy: LocalDate, zona: ZoneId): Boolean {
+        if (periodo == Periodo.HOY || filtrar(todos, periodo, hoy, zona).isEmpty()) return false
+        val tramo = tramoDeLaMedia(todos, periodo, hoy, zona) ?: return true
+        return diasConDatos(todos, tramo.first, tramo.second, zona).isEmpty()
     }
 
     /**
@@ -143,8 +161,9 @@ object Informes {
      *
      * Los pinchazos y las unidades son los del periodo, hoy incluido. La media diaria **no cuenta hoy**: el
      * día aún no ha terminado y, por ejemplo, la basal de la noche todavía no está puesta, así que contarlo
-     * bajaría la media (una basal de 20 u cada día saldría como 17 u). Se calcula con los últimos días
-     * completos: 7 o 30 desde ayer hacia atrás, o todos los que hay desde el primer registro. "Hoy" es lo de hoy.
+     * bajaría la media (una basal de 20 u cada día saldría como 17 u). Se calcula con los días completos
+     * que tienen registros: los de los 7 o 30 días hasta ayer, o todos desde el primer registro. Si no hay
+     * ninguno, se usa lo de hoy. "Hoy" es lo de hoy.
      */
     fun resumenDe(todos: List<Pinchazo>, subconjunto: List<Pinchazo>, periodo: Periodo, hoy: LocalDate, zona: ZoneId): Resumen {
         val delPeriodo = filtrar(subconjunto, periodo, hoy, zona)
@@ -153,20 +172,16 @@ object Informes {
         return Resumen(delPeriodo.size, unidades, mediaDeDiasCompletos(todos, subconjunto, periodo, hoy, zona) ?: unidades)
     }
 
-    /**
-     * La media diaria de los últimos días completos del periodo; null si todavía no hay ninguno (todo lo
-     * que se ha apuntado es de hoy) o si el periodo es "Hoy".
-     */
+    /** La media diaria de los días completos con registros del periodo; null si no hay ninguno o es "Hoy". */
     private fun mediaDeDiasCompletos(todos: List<Pinchazo>, subconjunto: List<Pinchazo>, periodo: Periodo, hoy: LocalDate, zona: ZoneId): Double? {
-        if (periodo == Periodo.HOY || todos.isEmpty()) return null
-        val desde = periodo.dias?.let { hoy.minusDays(it.toLong()) } ?: Formatos.fecha(todos.minOf { it.timestamp }, zona)
-        return mediaDiariaEn(todos, subconjunto, desde, hoy.minusDays(1), zona)
+        val tramo = tramoDeLaMedia(todos, periodo, hoy, zona) ?: return null
+        return mediaDiariaEn(todos, subconjunto, tramo.first, tramo.second, zona)
     }
 
     /**
      * Cuánto sube o baja (0,12 = un 12 % más) la media diaria respecto al periodo anterior del mismo
-     * tamaño, los dos de días completos (sin hoy). Solo con 7 o 30 días y si del periodo anterior hay al
-     * menos [MIN_DIAS_COMPARAR] días de uso.
+     * tamaño, los dos de días completos con registros (sin hoy). Solo con 7 o 30 días, si en el periodo
+     * actual hay algún día con registros y si en el anterior hay al menos [MIN_DIAS_COMPARAR].
      */
     fun comparacion(todos: List<Pinchazo>, periodo: Periodo, hoy: LocalDate, zona: ZoneId): Double? {
         val n = periodo.dias?.takeIf { it >= 7 } ?: return null

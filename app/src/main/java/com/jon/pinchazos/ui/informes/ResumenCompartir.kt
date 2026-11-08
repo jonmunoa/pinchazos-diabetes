@@ -31,7 +31,7 @@ object ResumenCompartir {
         } else {
             appendLine(T.resumenMedia(Formatos.unidades(e.resumen.mediaDiaria)))
         }
-        if (e.periodo != Periodo.HOY) appendLine(if (e.primerRegistro == e.hoy) T.mediaSoloHoy else T.mediaSinHoy)
+        if (e.periodo != Periodo.HOY) appendLine(if (e.mediaSoloHoy) T.mediaSoloHoy else T.mediaSinHoy)
         appendLine(T.resumenPinchazos(e.resumen.pinchazos))
 
         e.basal?.takeIf { it.considerados > 0 }?.let { appendLine(T.resumenBasal(it.puestas, it.considerados)) }

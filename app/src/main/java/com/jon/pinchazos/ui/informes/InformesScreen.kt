@@ -259,7 +259,7 @@ private fun Resumen(estado: InformesUiState, modifier: Modifier) {
             estado.comparacion?.let { Comparacion(it) }
             if (estado.periodo != Periodo.HOY) {
                 Text(
-                    if (estado.primerRegistro == estado.hoy) T.mediaSoloHoy else T.mediaSinHoy,
+                    if (estado.mediaSoloHoy) T.mediaSoloHoy else T.mediaSinHoy,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

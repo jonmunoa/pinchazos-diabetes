@@ -55,6 +55,8 @@ data class InformesUiState(
     /** Total de cada día, rápida y basal, para el gráfico; vacío en "Hoy". */
     val totales: List<TotalDia> = emptyList(),
     val tipos: Map<String, TipoInsulina> = emptyMap(),
+    /** La media diaria usa lo de hoy porque no hay ningún día completo con registros en el periodo. */
+    val mediaSoloHoy: Boolean = false,
     /** El día del primer registro, para decir desde cuándo es el resumen de "Todo". */
     val primerRegistro: LocalDate? = null,
     val diasGrafico: List<DiaPinchazos> = emptyList(),
@@ -118,6 +120,7 @@ class InformesViewModel(
             franjasSoloRapida = deLasDos,
             totales = if (periodo == Periodo.HOY) emptyList() else Informes.totalesPorDia(todos, tipoDe, periodo, hoy, zona),
             tipos = tipos,
+            mediaSoloHoy = Informes.mediaSoloConHoy(todos, periodo, hoy, zona),
             primerRegistro = todos.minOfOrNull { it.timestamp }?.let { Formatos.fecha(it, zona) },
             diasGrafico = Informes.diasGrafico(todos, periodo, hoy, zona),
             historial = Informes.agruparPorDia(delPeriodo, zona),
