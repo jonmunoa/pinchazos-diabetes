@@ -52,6 +52,7 @@ object Pt : Textos("pt", "Português", Locale.forLanguageTag("pt-PT")) {
     override val todaviaNoHayNinguno = "Ainda não há nenhuma"
     override fun hoyResumen(pinchazos: String, unidades: String) = "Hoje: $pinchazos · $unidades"
     override fun editarInsulinaDe(nombre: String) = "Editar $nombre"
+    override val insulinaEtiqueta = "Insulina"
     override val cuando = "Quando?"
     override val registrarPinchazo = "Registar injeção"
     override val registrado = "✓ Registado"

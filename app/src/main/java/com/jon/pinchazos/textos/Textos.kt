@@ -73,6 +73,7 @@ open class Textos(val codigo: String, val nombre: String, val locale: Locale) {
     open val todaviaNoHayNinguno = "Todavía no hay ninguno"
     open fun hoyResumen(pinchazos: String, unidades: String) = "Hoy: $pinchazos · $unidades"
     open fun editarInsulinaDe(nombre: String) = "Editar $nombre"
+    open val insulinaEtiqueta = "Insulina"
     open val cuando = "¿Cuándo?"
     open val registrarPinchazo = "Registrar pinchazo"
     open val registrado = "✓ Registrado"

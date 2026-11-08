@@ -52,6 +52,7 @@ object Gl : Textos("gl", "Galego", Locale.forLanguageTag("gl-ES")) {
     override val todaviaNoHayNinguno = "Aínda non hai ningunha"
     override fun hoyResumen(pinchazos: String, unidades: String) = "Hoxe: $pinchazos · $unidades"
     override fun editarInsulinaDe(nombre: String) = "Editar $nombre"
+    override val insulinaEtiqueta = "Insulina"
     override val cuando = "Cando?"
     override val registrarPinchazo = "Rexistrar inxección"
     override val registrado = "✓ Rexistrado"

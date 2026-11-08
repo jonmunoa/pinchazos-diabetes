@@ -52,6 +52,7 @@ object Eu : Textos("eu", "Euskara", Locale.forLanguageTag("eu-ES")) {
     override val todaviaNoHayNinguno = "Oraindik ez dago bat ere"
     override fun hoyResumen(pinchazos: String, unidades: String) = "Gaur: $pinchazos · $unidades"
     override fun editarInsulinaDe(nombre: String) = "Editatu $nombre"
+    override val insulinaEtiqueta = "Intsulina"
     override val cuando = "Noiz?"
     override val registrarPinchazo = "Erregistratu injekzioa"
     override val registrado = "✓ Erregistratuta"

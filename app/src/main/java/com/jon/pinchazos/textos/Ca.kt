@@ -52,6 +52,7 @@ object Ca : Textos("ca", "Català", Locale.forLanguageTag("ca-ES")) {
     override val todaviaNoHayNinguno = "Encara no n'hi ha cap"
     override fun hoyResumen(pinchazos: String, unidades: String) = "Avui: $pinchazos · $unidades"
     override fun editarInsulinaDe(nombre: String) = "Edita $nombre"
+    override val insulinaEtiqueta = "Insulina"
     override val cuando = "Quan?"
     override val registrarPinchazo = "Registra la punxada"
     override val registrado = "✓ Registrat"
