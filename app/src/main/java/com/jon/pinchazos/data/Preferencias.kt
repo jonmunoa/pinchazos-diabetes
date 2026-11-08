@@ -1,6 +1,7 @@
 package com.jon.pinchazos.data
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
@@ -16,7 +17,19 @@ interface MemoriaDosis {
     suspend fun guardarUltimaDosis(insulinaId: Long, dosis: Double)
 }
 
-class Preferencias(private val context: Context) : MemoriaDosis {
+/** Recuerda si ya se enseñó la guía de inicio (separado en interfaz para poder probar el ViewModel). */
+interface MemoriaInicio {
+    val guiaVista: Flow<Boolean>
+    suspend fun marcarGuiaVista()
+}
+
+class Preferencias(private val context: Context) : MemoriaDosis, MemoriaInicio {
+    override val guiaVista: Flow<Boolean> = context.dataStore.data.map { it[GUIA_VISTA] ?: false }
+
+    override suspend fun marcarGuiaVista() {
+        context.dataStore.edit { it[GUIA_VISTA] = true }
+    }
+
     override val ultimasDosis: Flow<Map<Long, Double>> = context.dataStore.data.map { prefs ->
         val porInsulina = prefs.asMap().mapNotNull { (clave, valor) ->
             val id = clave.name.removePrefix(PREFIJO).takeIf { clave.name.startsWith(PREFIJO) }?.toLongOrNull()
@@ -34,5 +47,6 @@ class Preferencias(private val context: Context) : MemoriaDosis {
     private companion object {
         const val PREFIJO = "ultima_dosis_"
         val ULTIMA_DOSIS_ANTIGUA = doublePreferencesKey("ultima_dosis")
+        val GUIA_VISTA = booleanPreferencesKey("guia_vista")
     }
 }

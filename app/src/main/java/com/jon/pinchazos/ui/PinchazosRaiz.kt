@@ -1,5 +1,8 @@
 package com.jon.pinchazos.ui
 
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -8,7 +11,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -46,7 +51,7 @@ import com.jon.pinchazos.ui.comun.EditarInsulina
 import com.jon.pinchazos.ui.comun.EditarPinchazo
 import com.jon.pinchazos.ui.comun.Iconos
 import com.jon.pinchazos.ui.comun.Movimiento
-import com.jon.pinchazos.ui.informes.CompartirCsv
+import com.jon.pinchazos.ui.informes.CompartirArchivo
 import com.jon.pinchazos.ui.informes.EventoInformes
 import com.jon.pinchazos.ui.informes.InformesScreen
 import com.jon.pinchazos.ui.informes.InformesViewModel
@@ -59,6 +64,11 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.ZoneId
 import com.jon.pinchazos.textos.T
+import com.jon.pinchazos.data.CopiaSeguridad
+import com.jon.pinchazos.textos.IdiomaGuardado
+import com.jon.pinchazos.ui.guia.GuiaInicio
+import com.jon.pinchazos.ui.guia.Inicio
+import com.jon.pinchazos.ui.guia.InicioViewModel
 
 @Composable
 fun PinchazosRaiz() {
@@ -73,16 +83,32 @@ fun PinchazosRaiz() {
     // Insulina abierta en su hoja: null = cerrada; HojaInsulina(null) = alta.
     var hojaInsulina by remember { mutableStateOf<HojaInsulina?>(null) }
     val estadoInformes by informesVm.estado.collectAsStateWithLifecycle()
+    val inicioVm: InicioViewModel = viewModel(factory = InicioViewModel.Factory)
+    val inicio by inicioVm.estado.collectAsStateWithLifecycle()
+    val creadasEnGuia by inicioVm.creadasAqui.collectAsStateWithLifecycle()
+    val idioma = remember { IdiomaGuardado.codigo(contexto) }
+
+    suspend fun leer(uri: Uri): String? = withContext(Dispatchers.IO) {
+        runCatching {
+            contexto.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+        }.getOrNull()
+    }
 
     val importar = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            val texto = withContext(Dispatchers.IO) {
-                runCatching {
-                    contexto.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                }.getOrNull()
-            }
+            val texto = leer(uri)
             if (texto == null) informesVm.avisar(T.noSePudoLeerArchivo) else informesVm.importarCsv(texto)
+        }
+    }
+
+    val restaurar = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val texto = leer(uri)
+            if (texto == null) informesVm.avisar(T.noSePudoLeerArchivo) else informesVm.restaurarCopia(texto)
+            // Quien restaura una copia desde la guía ya no necesita el resto.
+            if (inicio == Inicio.GUIA) inicioVm.terminar()
         }
     }
 
@@ -133,6 +159,24 @@ fun PinchazosRaiz() {
         }
     }
 
+    when (inicio) {
+        Inicio.CARGANDO -> {
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+            return
+        }
+        Inicio.GUIA -> {
+            GuiaInicio(
+                insulinas = estadoInformes.insulinas,
+                creadasAqui = creadasEnGuia,
+                viewModel = inicioVm,
+                onRestaurar = { restaurar.launch(CopiaSeguridad.TIPOS_IMPORTABLES) },
+                onTerminar = inicioVm::terminar,
+            )
+            return
+        }
+        Inicio.NORMAL -> Unit
+    }
+
     Scaffold(
         // En Registrar, el aviso va por encima del botón grande para no taparlo.
         snackbarHost = {
@@ -180,16 +224,43 @@ fun PinchazosRaiz() {
                     else -> AjustesScreen(
                         insulinas = estadoInformes.insulinas,
                         version = BuildConfig.VERSION_NAME,
+                        idioma = idioma,
                         onAnadirInsulina = { hojaInsulina = HojaInsulina(null) },
                         onEditarInsulina = { hojaInsulina = HojaInsulina(it) },
+                        onGuardarCopia = {
+                            scope.launch {
+                                val json = informesVm.exportarCopia()
+                                runCatching {
+                                    CompartirArchivo.compartir(
+                                        contexto, "pinchazos-copia-${LocalDate.now()}.json", CopiaSeguridad.TIPO,
+                                        json, T.asuntoCopia, T.tituloCopia,
+                                    )
+                                }.onFailure { informesVm.avisar(T.noSePudoGuardarCopia) }
+                            }
+                        },
+                        onRestaurarCopia = { restaurar.launch(CopiaSeguridad.TIPOS_IMPORTABLES) },
                         onExportar = {
                             scope.launch {
                                 val csv = informesVm.exportarCsv()
-                                runCatching { CompartirCsv.compartir(contexto, csv) }
-                                    .onFailure { informesVm.avisar(T.noSePudoExportar) }
+                                runCatching {
+                                    CompartirArchivo.compartir(
+                                        contexto, "pinchazos-${LocalDate.now()}.csv", "text/csv",
+                                        csv, T.asuntoExportar, T.tituloExportar,
+                                    )
+                                }.onFailure { informesVm.avisar(T.noSePudoExportar) }
                             }
                         },
-                        onImportar = { importar.launch(CompartirCsv.TIPOS_IMPORTABLES) },
+                        onImportar = { importar.launch(CompartirArchivo.TIPOS_CSV) },
+                        onIdioma = { codigo ->
+                            IdiomaGuardado.guardar(contexto, codigo)
+                            // Se recrea la pantalla para que todo se pinte en el idioma nuevo.
+                            (contexto as? Activity)?.recreate()
+                        },
+                        onGuia = inicioVm::repetir,
+                        onPrivacidad = {
+                            runCatching { contexto.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Enlaces.PRIVACIDAD))) }
+                                .onFailure { informesVm.avisar(T.noSePudoAbrirEnlace) }
+                        },
                     )
                 }
             }

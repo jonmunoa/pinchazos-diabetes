@@ -34,12 +34,15 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.jon.pinchazos.data.Insulina
+import com.jon.pinchazos.data.TipoInsulina
 import com.jon.pinchazos.dominio.Formatos
+import com.jon.pinchazos.textos.T
 import kotlinx.coroutines.launch
 
 /**
- * Hoja inferior para dar de alta una insulina ([insulina] null) o cambiarla: nombre, de cuánto en
- * cuánto va la pluma y la dosis máxima. Las que tienen pinchazos se pueden archivar (dejan de salir
+ * Hoja inferior para dar de alta una insulina ([insulina] null) o cambiarla: nombre, para qué se usa
+ * (rápida o basal), de cuánto en cuánto va la pluma y la dosis máxima. Al dar de alta se pueden elegir
+ * las habituales y solo queda ajustar. Las que tienen pinchazos se pueden archivar (dejan de salir
  * en Registrar y sus pinchazos se quedan) o borrar del todo.
  *
  * [onGuardar] devuelve el error a enseñar, o null si se ha guardado (y entonces se cierra).
@@ -55,6 +58,7 @@ fun EditarInsulina(
 ) {
     val inicial = insulina ?: Insulina(nombre = "")
     var nombre by remember { mutableStateOf(inicial.nombre) }
+    var tipo by remember { mutableStateOf(inicial.tipo) }
     var paso by remember { mutableDoubleStateOf(inicial.paso) }
     var maximo by remember { mutableStateOf(Formatos.numero(inicial.maximo)) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -90,9 +94,29 @@ fun EditarInsulina(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
-                if (insulina == null) "Nueva insulina" else "Editar insulina",
+                if (insulina == null) T.nuevaInsulina else T.editarInsulina,
                 style = MaterialTheme.typography.titleLarge,
             )
+
+            if (insulina == null) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        T.habitualesAyuda,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    InsulinasHabituales(
+                        elegidas = setOf(nombre.trim()),
+                        onElegir = {
+                            nombre = it.nombre
+                            tipo = it.tipo
+                            paso = it.paso
+                            maximo = Formatos.numero(it.maximo)
+                            error = null
+                        },
+                    )
+                }
+            }
 
             OutlinedTextField(
                 value = nombre,
@@ -100,8 +124,8 @@ fun EditarInsulina(
                     nombre = it
                     error = null
                 },
-                label = { Text("Nombre") },
-                placeholder = { Text("Humalog, Lantus, Tresiba…") },
+                label = { Text(T.nombreCampo) },
+                placeholder = { Text(T.nombreInsulinaEjemplo) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth(),
@@ -109,7 +133,36 @@ fun EditarInsulina(
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "La pluma marca",
+                    T.tipoInsulina,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TipoInsulina.entries.forEach { t ->
+                        FilterChip(
+                            selected = tipo == t,
+                            onClick = { tipo = t },
+                            label = {
+                                Text(
+                                    if (t == TipoInsulina.RAPIDA) T.tipoRapida else T.tipoBasal,
+                                    style = MaterialTheme.typography.titleSmall,
+                                )
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.heightIn(min = 40.dp),
+                        )
+                    }
+                }
+                Text(
+                    if (tipo == TipoInsulina.RAPIDA) T.tipoRapidaAyuda else T.tipoBasalAyuda,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    T.plumaMarca,
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -120,7 +173,7 @@ fun EditarInsulina(
                             onClick = { paso = p },
                             label = {
                                 Text(
-                                    if (p == 0.5) "Medias unidades" else "Unidades enteras",
+                                    if (p == 0.5) T.mediasUnidades else T.unidadesEnteras,
                                     style = MaterialTheme.typography.titleSmall,
                                 )
                             },
@@ -137,9 +190,9 @@ fun EditarInsulina(
                     maximo = it
                     error = null
                 },
-                label = { Text("Dosis máxima") },
-                suffix = { Text("u") },
-                supportingText = { Text("Lo más que se pincha de una vez. Hasta ahí llegan el + y los botones rápidos.") },
+                label = { Text(T.dosisMaxima) },
+                suffix = { Text(T.unidadAbreviada) },
+                supportingText = { Text(T.dosisMaximaAyuda) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
@@ -156,19 +209,15 @@ fun EditarInsulina(
                     shape = RoundedCornerShape(20.dp),
                 ) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("¿Borrar ${insulina.nombre}?", style = MaterialTheme.typography.titleMedium)
+                        Text(T.borrarInsulinaPregunta(insulina.nombre), style = MaterialTheme.typography.titleMedium)
                         if (conPinchazos == true) {
-                            Text(
-                                "Se borran también todos sus pinchazos. No se puede deshacer. " +
-                                    "Si solo quieres que deje de salir, archívala.",
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
+                            Text(T.borrarInsulinaAviso, style = MaterialTheme.typography.bodyMedium)
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             TextButton(
                                 onClick = { confirmandoBorrado = false },
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                            ) { Text("Cancelar") }
+                            ) { Text(T.cancelar) }
                             Button(
                                 onClick = { onBorrar(insulina) },
                                 colors = ButtonDefaults.buttonColors(
@@ -176,7 +225,7 @@ fun EditarInsulina(
                                     contentColor = MaterialTheme.colorScheme.onError,
                                 ),
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                            ) { Text("Sí, borrar") }
+                            ) { Text(T.siBorrar) }
                         }
                     }
                 }
@@ -186,31 +235,31 @@ fun EditarInsulina(
                         onClick = {
                             val max = maximo.trim().replace(',', '.').toDoubleOrNull()
                             if (max == null || max <= 0) {
-                                error = "Pon una dosis máxima, por ejemplo 12"
+                                error = T.errorPonDosisMaxima
                             } else {
-                                guardar(inicial.copy(nombre = nombre, paso = paso, maximo = max))
+                                guardar(inicial.copy(nombre = nombre, tipo = tipo, paso = paso, maximo = max))
                             }
                         },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    ) { Text("Guardar") }
+                    ) { Text(T.guardar) }
                     if (insulina != null && conPinchazos != null) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                             if (insulina.archivada) {
                                 TextButton(
                                     onClick = { guardar(insulina.copy(archivada = false)) },
                                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                                ) { Text("Recuperar") }
+                                ) { Text(T.recuperar) }
                             } else if (conPinchazos == true) {
                                 TextButton(
                                     onClick = { guardar(insulina.copy(archivada = true)) },
                                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                                ) { Text("Archivar") }
+                                ) { Text(T.archivar) }
                             }
                             TextButton(
                                 onClick = { confirmandoBorrado = true },
                                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                            ) { Text("Borrar") }
+                            ) { Text(T.borrar) }
                         }
                     }
                 }

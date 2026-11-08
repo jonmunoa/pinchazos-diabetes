@@ -119,9 +119,9 @@ open class Textos(val codigo: String, val nombre: String, val locale: Locale) {
     open val ajustes = "Ajustes"
     open val insulinas = "Insulinas"
     open val insulinasAyuda = "Las que te pinchas: si la pluma marca medias unidades y la dosis máxima de cada una."
-    open fun insulinaHasta(tope: String, pasos: String) = "Hasta $tope · $pasos"
+    open fun insulinaHasta(tipo: String, tope: String, pasos: String) = "$tipo · Hasta $tope · $pasos"
     open val datos = "Datos"
-    open val datosAyuda = "Todo se guarda solo en este móvil. Puedes sacar una copia en CSV o traer una."
+    open val datosAyuda = "Todo se guarda solo en este móvil. Guarda una copia en un archivo para no perder nada si cambias de móvil, o saca un CSV para verlo en Excel."
     open val exportarCsv = "Exportar pinchazos (CSV)"
     open val importarCsv = "Importar pinchazos (CSV)"
     open fun version(version: String) = "Pinchazos $version"
@@ -156,6 +156,64 @@ open class Textos(val codigo: String, val nombre: String, val locale: Locale) {
     open val faltanColumnas = "El archivo no tiene las columnas fecha, hora y dosis"
     open val asuntoExportar = "Pinchazos de insulina"
     open val tituloExportar = "Exportar CSV"
+
+    // --- Copia de seguridad ---
+    open val guardarCopia = "Guardar copia de seguridad"
+    open val restaurarCopia = "Restaurar copia de seguridad"
+    open val asuntoCopia = "Copia de seguridad de Pinchazos"
+    open val tituloCopia = "Guardar copia de seguridad"
+    open val noSePudoGuardarCopia = "No se pudo guardar la copia"
+    open val noEsCopiaPinchazos = "Este archivo no es una copia de seguridad de Pinchazos"
+    open val copiaMasNueva = "Esta copia es de una versión más nueva de Pinchazos. Actualiza la app para abrirla."
+    open val copiaDanada = "El archivo de la copia está dañado o incompleto"
+    open fun noSePudoRestaurar(motivo: String) = "No se pudo restaurar: $motivo"
+    open fun restaurados(n: Int) = if (n == 1) "Restaurado 1 pinchazo" else "Restaurados $n pinchazos"
+    open fun insulinasNuevas(n: Int) = if (n == 1) "1 insulina nueva" else "$n insulinas nuevas"
+
+    // --- Guía de inicio ---
+    open val guiaSaltar = "Saltar"
+    open val guiaEmpezar = "Empezar"
+    open fun guiaPaso(n: Int, total: Int) = "Paso $n de $total"
+    open val guiaTitulo1 = "Bienvenido a Pinchazos"
+    open val guiaTexto1 = "Apunta cada pinchazo de insulina en dos toques y mira cómo vas."
+    open val guiaPromesas = listOf("Tus datos se quedan en este móvil.", "Sin cuentas ni Internet.", "Gratis, siempre.")
+    open val guiaTengoCopia = "Ya tengo una copia de seguridad"
+    open val guiaTitulo2 = "¿Qué insulinas usas?"
+    open val guiaTexto2 = "Elige las tuyas: la rápida es la de las comidas y la basal, la lenta de una o dos veces al día. Luego puedes cambiarlas en Ajustes."
+    open val guiaOtra = "Otra insulina…"
+    open val guiaEligeUna = "Elige al menos una para seguir"
+    open val guiaTitulo3 = "Así se registra un pinchazo"
+    open val guiaPasosRegistrar = listOf(
+        "Elige la insulina y la dosis con + y −, o con los botones rápidos.",
+        "Si no ha sido ahora, cambia la hora: «Hace 15 min», «Otra…».",
+        "Pulsa «Registrar pinchazo». Si te equivocas, toca «Deshacer» o «Corregir o borrar».",
+    )
+    open val guiaTitulo4 = "Mira cómo vas"
+    open val guiaPasosInformes = listOf(
+        "Informes: cuánto te pinchas al día, a qué hora y si has puesto la basal cada día.",
+        "Ajustes: la copia de seguridad, para no perder nada si cambias de móvil, y el idioma.",
+    )
+
+    // --- Idioma y ayuda (Ajustes) ---
+    open val idioma = "Idioma"
+    open val idiomaDelMovil = "Idioma del móvil"
+    open val cambiar = "Cambiar"
+    open val ayuda = "Ayuda"
+    open val verGuia = "Ver la guía de inicio"
+    open val politicaPrivacidad = "Política de privacidad"
+    open val avisoMedico = "Pinchazos solo anota lo que te pinchas: no calcula dosis ni sustituye a tu equipo médico."
+    open val noSePudoAbrirEnlace = "No se pudo abrir el enlace"
+
+    // --- Tipo de insulina y habituales ---
+    open val tipoInsulina = "Para qué se usa"
+    open val tipoRapida = "Rápida"
+    open val tipoRapidaAyuda = "Con las comidas"
+    open val tipoBasal = "Basal"
+    open val tipoBasalAyuda = "Lenta, una o dos veces al día"
+    open val habituales = "Habituales"
+    open val habitualesRapidas = "Rápidas"
+    open val habitualesBasales = "Basales"
+    open val habitualesAyuda = "Toca una para rellenar el formulario. Luego puedes cambiarlo todo."
 }
 
 object Idiomas {

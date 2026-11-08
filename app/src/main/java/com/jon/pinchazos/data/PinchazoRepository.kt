@@ -1,10 +1,14 @@
 package com.jon.pinchazos.data
 
 import kotlinx.coroutines.flow.Flow
+import java.time.Instant
 import java.time.ZoneId
 import com.jon.pinchazos.textos.T
 
 data class ResultadoImportacion(val importados: Int, val duplicados: Int, val lineasConError: Int)
+
+/** Lo que ha traído restaurar una copia de seguridad. */
+data class ResultadoRestauracion(val insulinas: Int, val pinchazos: Int, val duplicados: Int)
 
 class PinchazoRepository(
     private val dao: PinchazoDao,
@@ -86,7 +90,9 @@ class PinchazoRepository(
                 nuevos.groupBy { it.insulina }
                     .filterKeys { it !in conocidas }
                     .forEach { (nombre, lista) ->
-                        insulinaDao.insertar(Insulina(nombre = nombre, maximo = maxOf(12.0, lista.maxOf { it.dosis })))
+                        insulinaDao.insertar(
+                            Insulina(nombre = nombre, maximo = maxOf(12.0, lista.maxOf { it.dosis }), tipo = TipoInsulina.deNombre(nombre)),
+                        )
                     }
                 dao.insertarTodos(nuevos)
             }
@@ -96,6 +102,52 @@ class PinchazoRepository(
             duplicados = lectura.pinchazos.size - nuevos.size,
             lineasConError = lectura.lineasConError,
         )
+    }
+
+    /** Todo lo guardado (insulinas y pinchazos) en un archivo JSON. */
+    suspend fun exportarCopia(creada: Instant = Instant.now()): String =
+        CopiaSeguridad.escribir(CopiaSeguridad.Contenido(insulinaDao.todas(), dao.todos()), creada)
+
+    /**
+     * Añade lo que falte de la copia: las insulinas que no existan (se mantiene la configuración de las
+     * que ya están) y los pinchazos que no estén ya guardados (mismo minuto, insulina y dosis), así
+     * restaurar dos veces, o sobre datos que ya se tienen, no duplica ni borra nada.
+     *
+     * @throws IllegalArgumentException si el archivo no es una copia válida.
+     */
+    suspend fun restaurarCopia(texto: String): ResultadoRestauracion {
+        val copia = CopiaSeguridad.leer(texto)
+        var insulinasNuevas = 0
+        var pinchazosNuevos = 0
+        var duplicados = 0
+        enTransaccion {
+            val conocidas = insulinaDao.todas().associateByTo(mutableMapOf()) { it.nombre.lowercase() }
+            suspend fun asegurar(nombre: String, plantilla: Insulina?) {
+                if (nombre.lowercase() in conocidas) return
+                val nueva = plantilla?.copy(id = 0) ?: Insulina(nombre = nombre, tipo = TipoInsulina.deNombre(nombre))
+                insulinaDao.insertar(nueva)
+                conocidas[nombre.lowercase()] = nueva
+                insulinasNuevas++
+            }
+            copia.insulinas.forEach { asegurar(it.nombre, it) }
+
+            val existentes = dao.todos().mapTo(mutableSetOf()) { clave(it) }
+            val nuevos = mutableListOf<Pinchazo>()
+            copia.pinchazos.forEach { p ->
+                // Si ya hay una insulina con ese nombre (aunque cambie alguna mayúscula), el pinchazo es suya.
+                val nombre = conocidas[p.insulina.lowercase()]?.nombre ?: p.insulina
+                val propio = p.copy(insulina = nombre)
+                if (existentes.add(clave(propio))) {
+                    asegurar(nombre, null)
+                    nuevos += propio
+                } else {
+                    duplicados++
+                }
+            }
+            if (nuevos.isNotEmpty()) dao.insertarTodos(nuevos)
+            pinchazosNuevos = nuevos.size
+        }
+        return ResultadoRestauracion(insulinasNuevas, pinchazosNuevos, duplicados)
     }
 
     private fun clave(p: Pinchazo) = Triple(p.timestamp / 60_000, p.insulina, p.dosis)

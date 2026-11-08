@@ -117,6 +117,25 @@ class InformesViewModel(
 
     suspend fun exportarCsv(): String = repositorio.exportarCsv()
 
+    suspend fun exportarCopia(): String = repositorio.exportarCopia()
+
+    /** Restaura una copia de seguridad (JSON): añade lo que falte y avisa de lo que ha traído. */
+    fun restaurarCopia(texto: String) {
+        viewModelScope.launch {
+            val mensaje = try {
+                val r = repositorio.restaurarCopia(texto)
+                buildString {
+                    append(T.restaurados(r.pinchazos))
+                    if (r.insulinas > 0) append(" · ${T.insulinasNuevas(r.insulinas)}")
+                    if (r.duplicados > 0) append(" · ${T.yaEstaban(r.duplicados)}")
+                }
+            } catch (e: IllegalArgumentException) {
+                T.noSePudoRestaurar(e.message.orEmpty())
+            }
+            canal.send(EventoInformes.Mensaje(mensaje))
+        }
+    }
+
     fun importarCsv(texto: String) {
         viewModelScope.launch {
             val mensaje = try {

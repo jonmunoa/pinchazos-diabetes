@@ -3,6 +3,7 @@ package com.jon.pinchazos.ui
 import com.jon.pinchazos.data.Insulina
 import com.jon.pinchazos.data.InsulinaDao
 import com.jon.pinchazos.data.MemoriaDosis
+import com.jon.pinchazos.data.MemoriaInicio
 import com.jon.pinchazos.data.Pinchazo
 import com.jon.pinchazos.data.PinchazoDao
 import kotlinx.coroutines.awaitCancellation
@@ -47,10 +48,10 @@ class FakePinchazoDao(var fallarAlInsertar: Boolean = false) : PinchazoDao {
     override suspend fun contarDeInsulina(insulina: String): Int = datos.value.count { it.insulina == insulina }
 }
 
-/** DAO de insulinas en memoria; empieza con Humalog Junior (id 1), como la base de datos real. */
-class FakeInsulinaDao : InsulinaDao {
-    private val datos = MutableStateFlow(listOf(Insulina.humalogJunior().copy(id = 1)))
-    private var siguienteId = 2L
+/** DAO de insulinas en memoria; por defecto empieza con Humalog Junior (id 1), como la base de datos de los tests. */
+class FakeInsulinaDao(inicial: List<Insulina> = listOf(Insulina.humalogJunior().copy(id = 1))) : InsulinaDao {
+    private val datos = MutableStateFlow(inicial)
+    private var siguienteId = (inicial.maxOfOrNull { it.id } ?: 0L) + 1
 
     override fun observarTodas(): Flow<List<Insulina>> = datos
 
@@ -66,6 +67,16 @@ class FakeInsulinaDao : InsulinaDao {
         datos.update { l -> l.map { if (it.id == insulina.id) insulina else it } }
 
     override suspend fun borrar(insulina: Insulina) = datos.update { l -> l.filterNot { it.id == insulina.id } }
+}
+
+/** Recuerda si ya se vio la guía de inicio. */
+class FakeMemoriaInicio(vista: Boolean = false) : MemoriaInicio {
+    private val estado = MutableStateFlow(vista)
+    override val guiaVista: Flow<Boolean> = estado
+
+    override suspend fun marcarGuiaVista() {
+        estado.value = true
+    }
 }
 
 /**

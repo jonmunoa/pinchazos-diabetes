@@ -7,12 +7,11 @@ import androidx.core.content.FileProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.time.LocalDate
-import com.jon.pinchazos.textos.T
 
-object CompartirCsv {
-    /** Tipos que aceptamos al importar; muchos gestores de archivos marcan los .csv de forma distinta. */
-    val TIPOS_IMPORTABLES = arrayOf(
+/** Guarda un archivo de texto en la caché y abre el menú de compartir de Android (correo, nube, Archivos…). */
+object CompartirArchivo {
+    /** Tipos que aceptamos al importar un CSV; muchos gestores de archivos marcan los .csv de forma distinta. */
+    val TIPOS_CSV = arrayOf(
         "text/csv",
         "text/comma-separated-values",
         "text/plain",
@@ -21,20 +20,19 @@ object CompartirCsv {
         "application/octet-stream",
     )
 
-    /** Guarda el CSV en la caché y abre el menú de compartir de Android. */
-    suspend fun compartir(contexto: Context, csv: String) {
+    suspend fun compartir(contexto: Context, nombre: String, tipo: String, contenido: String, asunto: String, titulo: String) {
         val archivo = withContext(Dispatchers.IO) {
             val carpeta = File(contexto.cacheDir, "exportes").apply { mkdirs() }
-            File(carpeta, "pinchazos-${LocalDate.now()}.csv").apply { writeText(csv) }
+            File(carpeta, nombre).apply { writeText(contenido) }
         }
         val uri = FileProvider.getUriForFile(contexto, "${contexto.packageName}.fileprovider", archivo)
         val envio = Intent(Intent.ACTION_SEND).apply {
-            type = "text/csv"
+            this.type = tipo
             putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(Intent.EXTRA_SUBJECT, T.asuntoExportar)
+            putExtra(Intent.EXTRA_SUBJECT, asunto)
             clipData = ClipData.newRawUri(archivo.name, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        contexto.startActivity(Intent.createChooser(envio, T.tituloExportar))
+        contexto.startActivity(Intent.createChooser(envio, titulo))
     }
 }
