@@ -5,6 +5,7 @@ import com.jon.pinchazos.dominio.Informes
 import com.jon.pinchazos.textos.T
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import com.jon.pinchazos.dominio.Periodo
 
 /**
  * El resumen de lo que se ve en Informes, en texto plano, para mandárselo al médico por donde sea
@@ -30,6 +31,7 @@ object ResumenCompartir {
         } else {
             appendLine(T.resumenMedia(Formatos.unidades(e.resumen.mediaDiaria)))
         }
+        if (e.periodo != Periodo.HOY) appendLine(T.mediaSinHoy)
         appendLine(T.resumenPinchazos(e.resumen.pinchazos))
 
         e.basal?.takeIf { it.considerados > 0 }?.let { appendLine(T.resumenBasal(it.puestas, it.considerados)) }

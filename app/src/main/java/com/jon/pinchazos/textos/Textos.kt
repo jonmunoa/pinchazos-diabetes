@@ -147,16 +147,17 @@ open class Textos(val codigo: String, val nombre: String, val locale: Locale) {
     open val compartir = "Compartir"
     open val compartirDescripcion = "Compartir un resumen con tu médico"
     open val alDiaDeMedia = "al día de media"
+    open val mediaSinHoy = "La media no cuenta hoy, que aún no ha terminado."
     open fun masQueAntes(pct: Int) = "↑ $pct % más que en el periodo anterior"
     open fun menosQueAntes(pct: Int) = "↓ $pct % menos que en el periodo anterior"
     open val igualQueAntes = "Como en el periodo anterior"
-    open val basalTitulo = "Basal"
+    open val basalTitulo = "Insulina lenta"
     open fun ultimosDias(n: Int) = "Últimos $n días"
     open fun basalPuestaDe(puestas: Int, total: Int) = "Puesta $puestas de $total días"
     open fun basalHoyPuesta(unidades: String, hora: String) = "Hoy: ✓ $unidades a las $hora"
     open val basalHoyPendiente = "Hoy: aún no"
-    open fun basalSinBasal(dias: String) = "Sin basal: $dias"
-    open fun basalDescripcion(puestas: Int, total: Int) = "Basal puesta $puestas de los últimos $total días"
+    open fun basalSinBasal(dias: String) = "Sin ponerla: $dias"
+    open fun basalDescripcion(puestas: Int, total: Int) = "Insulina lenta puesta $puestas de los últimos $total días"
     open val porMomento = "Por momento del día"
     open val porMomentoRapida = "Insulina rápida por momento del día"
     open val porMomentoAyuda = "Lo que te pones de media cada vez."
@@ -167,10 +168,10 @@ open class Textos(val codigo: String, val nombre: String, val locale: Locale) {
     // --- Resumen para compartir ---
     open fun resumenTitulo(periodo: String, desde: String, hasta: String) = "Pinchazos · $periodo ($desde – $hasta)"
     open fun resumenInsulina(nombre: String) = "Insulina: $nombre"
-    open fun resumenTotal(total: String, rapida: String, basal: String) = "Total al día de media: $total (rápida $rapida · basal $basal)"
+    open fun resumenTotal(total: String, rapida: String, basal: String) = "Total al día de media: $total (rápida $rapida · lenta $basal)"
     open fun resumenMedia(media: String) = "Al día de media: $media"
     open fun resumenPinchazos(n: Int) = "Pinchazos: $n"
-    open fun resumenBasal(puestas: Int, total: Int) = "Basal: puesta $puestas de $total días"
+    open fun resumenBasal(puestas: Int, total: Int) = "Insulina lenta: puesta $puestas de $total días"
     open val resumenPorMomento = "Por momento del día, lo que se pone de media cada vez:"
     open fun resumenFranja(franja: String, media: String, veces: String) = "• $franja: $media ($veces)"
     open val resumenPie = "Apuntado con Pinchazos. Solo son pinchazos de insulina, no incluye glucosa."
@@ -212,7 +213,7 @@ open class Textos(val codigo: String, val nombre: String, val locale: Locale) {
     open val guiaPromesas = listOf("Tus datos se quedan en este móvil.", "Sin cuentas ni Internet.", "Gratis, siempre.")
     open val guiaTengoCopia = "Ya tengo una copia de seguridad"
     open val guiaTitulo2 = "¿Qué insulinas usas?"
-    open val guiaTexto2 = "Elige las tuyas: la rápida es la de las comidas y la basal, la lenta de una o dos veces al día. Luego puedes cambiarlas en Ajustes."
+    open val guiaTexto2 = "Elige las tuyas: la rápida es la de las comidas y la lenta, la de una o dos veces al día. Luego puedes cambiarlas en Ajustes."
     open val guiaOtra = "Otra insulina…"
     open val guiaEligeUna = "Elige al menos una para seguir"
     open val guiaTitulo3 = "Así se registra un pinchazo"
@@ -223,7 +224,7 @@ open class Textos(val codigo: String, val nombre: String, val locale: Locale) {
     )
     open val guiaTitulo4 = "Mira cómo vas"
     open val guiaPasosInformes = listOf(
-        "Informes: cuánto te pinchas al día, a qué hora y si has puesto la basal cada día.",
+        "Informes: cuánto te pinchas al día, a qué hora y si has puesto la lenta cada día.",
         "Ajustes: la copia de seguridad, para no perder nada si cambias de móvil, y el idioma.",
     )
 
@@ -241,11 +242,11 @@ open class Textos(val codigo: String, val nombre: String, val locale: Locale) {
     open val tipoInsulina = "Para qué se usa"
     open val tipoRapida = "Rápida"
     open val tipoRapidaAyuda = "Con las comidas"
-    open val tipoBasal = "Basal"
-    open val tipoBasalAyuda = "Lenta, una o dos veces al día"
+    open val tipoBasal = "Lenta"
+    open val tipoBasalAyuda = "Una o dos veces al día"
     open val habituales = "Habituales"
     open val habitualesRapidas = "Rápidas"
-    open val habitualesBasales = "Basales"
+    open val habitualesBasales = "Lentas"
     open val habitualesAyuda = "Toca una para rellenar el formulario. Luego puedes cambiarlo todo."
 }
 

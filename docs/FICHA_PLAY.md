@@ -15,14 +15,14 @@ declarado eres tú, y Play puede cambiar las preguntas.
 
 > Pinchazos es un diario sencillo para apuntar cada pinchazo de insulina: cuál, cuánta y a qué hora.
 >
-> RÁPIDA Y BASAL
-> • Da de alta tus insulinas (Humalog, NovoRapid, Lantus, Tresiba…) con su pluma: medias unidades o enteras.
+> RÁPIDA Y LENTA
+> • Da de alta tus insulinas (rápidas como Humalog o NovoRapid, lentas como Lantus o Tresiba…) con su pluma: medias unidades o enteras.
 > • Elige la insulina y la dosis con + y −, o con los botones rápidos, y pulsa Registrar.
 > • ¿No fue ahora? Cambia la hora con un toque. ¿Te equivocaste? Deshaz o corrige el pinchazo.
 >
 > INFORMES QUE SE ENTIENDEN
-> • Cuánto te pones al día de media, separado entre rápida y basal, y si sube o baja frente a antes.
-> • La basal de los últimos 14 días: cuántos días te la pusiste y cuáles se te pasaron.
+> • Cuánto te pones al día de media, separado entre rápida y lenta, y si sube o baja frente a antes.
+> • La lenta de los últimos 14 días: cuántos días te la pusiste y cuáles se te pasaron.
 > • Cuánto te pones de media en cada momento del día y un gráfico día a día.
 > • Comparte un resumen con tu médico en un mensaje.
 >

@@ -95,10 +95,10 @@ class InformesDiabetesTest {
         val r = Informes.resumenDe(todos, rapidas, Periodo.SIETE_DIAS, hoy, zona)
         val b = Informes.resumenDe(todos, basales, Periodo.SIETE_DIAS, hoy, zona)
 
-        // 3 días de uso: 15 u rápidas / 3 = 5; 60 u basales / 3 = 20; total 25.
-        assertEquals(5.0, r.mediaDiaria, 1e-9)
+        // Los 2 días completos de uso (hace 2 y ayer; hoy no cuenta): 9 u rápidas / 2 = 4,5; 40 u basales / 2 = 20; total 24,5.
+        assertEquals(4.5, r.mediaDiaria, 1e-9)
         assertEquals(20.0, b.mediaDiaria, 1e-9)
-        assertEquals(25.0, total.mediaDiaria, 1e-9)
+        assertEquals(24.5, total.mediaDiaria, 1e-9)
         assertEquals(total.mediaDiaria, r.mediaDiaria + b.mediaDiaria, 1e-9)
         assertEquals(3, r.pinchazos)
     }
@@ -110,11 +110,12 @@ class InformesDiabetesTest {
     }
 
     @Test
-    fun comparaConElPeriodoAnteriorDelMismoTamano() {
-        // Los últimos 7 días, 10 u al día; los 7 anteriores, 8 u al día: sube un 25 %.
-        val reciente = (0L..6L).map { rapida(it, "12:00", 10.0) }
-        val anterior = (7L..13L).map { rapida(it, "12:00", 8.0) }
-        val c = Informes.comparacion(reciente + anterior, Periodo.SIETE_DIAS, hoy, zona)
+    fun comparaConElPeriodoAnteriorDelMismoTamanoSinContarHoy() {
+        // Los últimos 7 días completos, 10 u al día; los 7 anteriores, 8 u al día: sube un 25 %.
+        // Lo de hoy (2 u, el día a medias) no cambia nada.
+        val reciente = (1L..7L).map { rapida(it, "12:00", 10.0) }
+        val anterior = (8L..14L).map { rapida(it, "12:00", 8.0) }
+        val c = Informes.comparacion(reciente + anterior + rapida(0, "08:00", 2.0), Periodo.SIETE_DIAS, hoy, zona)
         assertEquals(0.25, c!!, 1e-9)
     }
 

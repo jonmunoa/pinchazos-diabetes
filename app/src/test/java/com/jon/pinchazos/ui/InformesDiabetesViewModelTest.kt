@@ -69,8 +69,8 @@ class InformesDiabetesViewModelTest {
         val e = vm.estado.value
         assertNotNull(e.resumenRapida)
         assertNotNull(e.resumenBasal)
-        // 2 días de uso: 10 u de rápida / 2 = 5; 40 u de basal / 2 = 20.
-        assertEquals(5.0, e.resumenRapida!!.mediaDiaria, 1e-9)
+        // La media no cuenta hoy: el único día completo es ayer (4 u de rápida y 20 u de basal).
+        assertEquals(4.0, e.resumenRapida!!.mediaDiaria, 1e-9)
         assertEquals(20.0, e.resumenBasal!!.mediaDiaria, 1e-9)
         assertEquals(e.resumen.mediaDiaria, e.resumenRapida!!.mediaDiaria + e.resumenBasal!!.mediaDiaria, 1e-9)
         assertTrue(e.franjasSoloRapida)
@@ -129,9 +129,9 @@ class InformesDiabetesViewModelTest {
         val texto = ResumenCompartir.texto(vm.estado.value)
         val lineas = texto.lines()
         assertEquals("Pinchazos · 7 días (7/11 – 8/11)", lineas[0])
-        assertTrue(texto, "Total al día de media: 25 u (rápida 5 u · basal 20 u)" in lineas)
+        assertTrue(texto, "Total al día de media: 24 u (rápida 4 u · lenta 20 u)" in lineas)
         assertTrue(texto, "Pinchazos: 4" in lineas)
-        assertTrue(texto, "Basal: puesta 2 de 2 días" in lineas)
+        assertTrue(texto, "Insulina lenta: puesta 2 de 2 días" in lineas)
         assertTrue(texto, "• Mañana: 5 u (2 veces)" in lineas)
         assertTrue(texto, texto.endsWith("no incluye glucosa."))
     }

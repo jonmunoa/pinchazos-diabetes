@@ -63,17 +63,27 @@ class InformesTest {
     }
 
     @Test
-    fun resumenDeSieteDiasExcluyeElOctavoDiaYDivideEntreSiete() {
+    fun losTotalesDeSieteDiasIncluyenHoyPeroLaMediaSoloLosSieteDiasCompletos() {
         val lista = listOf(
             p(haceDias(40), "10:00", 2.0),
-            p(haceDias(7), "10:00", 5.0), // fuera: el periodo empieza hace 6 días
-            p(haceDias(6), "00:00", 3.0), // dentro: primer minuto del periodo
+            p(haceDias(8), "10:00", 9.0), // fuera: los 7 días completos empiezan hace 7
+            p(haceDias(7), "10:00", 5.0), // dentro de la media (primer día completo), fuera de los totales
+            p(haceDias(6), "00:00", 3.0), // dentro: primer minuto del periodo de los totales
             p(hoy, "09:00", 4.0),
         )
         val r = Informes.resumen(lista, Periodo.SIETE_DIAS, hoy, zona)
         assertEquals(2, r.pinchazos)
         assertEquals(7.0, r.unidades, 0.0)
-        assertEquals(1.0, r.mediaDiaria, 1e-9)
+        assertEquals((5.0 + 3.0) / 7, r.mediaDiaria, 1e-9) // 8 u en los 7 días completos
+    }
+
+    @Test
+    fun laMediaNoCuentaHoyPorqueElDiaNoHaTerminado() {
+        // Una basal de 20 u cada día: hoy aún no se la ha puesto y la media tiene que seguir siendo 20.
+        val lista = (1L..7L).map { p(haceDias(it), "22:30", 20.0) }
+        val r = Informes.resumen(lista, Periodo.SIETE_DIAS, hoy, zona)
+        assertEquals(20.0, r.mediaDiaria, 1e-9)
+        assertEquals(20.0, Informes.resumen(lista + p(hoy, "08:00", 3.0), Periodo.SIETE_DIAS, hoy, zona).mediaDiaria, 1e-9)
     }
 
     @Test
@@ -81,7 +91,7 @@ class InformesTest {
         val lista = listOf(p(haceDias(2), "08:00", 3.0), p(hoy, "08:00", 3.0))
         val r = Informes.resumen(lista, Periodo.SIETE_DIAS, hoy, zona)
         assertEquals(6.0, r.unidades, 0.0)
-        assertEquals(2.0, r.mediaDiaria, 1e-9) // 6 u / 3 días
+        assertEquals(1.5, r.mediaDiaria, 1e-9) // 3 u en los 2 días completos desde el primer registro (hace 2 y ayer)
     }
 
     @Test
@@ -89,14 +99,23 @@ class InformesTest {
         val lista = listOf(p(haceDias(60), "08:00", 1.0), p(haceDias(10), "08:00", 6.0), p(hoy, "08:00", 6.0))
         val r = Informes.resumen(lista, Periodo.TREINTA_DIAS, hoy, zona)
         assertEquals(2, r.pinchazos)
-        assertEquals(0.4, r.mediaDiaria, 1e-9) // 12 u / 30 días
+        assertEquals(0.2, r.mediaDiaria, 1e-9) // 6 u / 30 días completos
     }
 
     @Test
-    fun resumenDeTodoDivideDesdeElPrimerRegistro() {
+    fun resumenDeTodoDivideDesdeElPrimerRegistroSinContarHoy() {
         val lista = listOf(p(haceDias(9), "08:00", 2.0), p(hoy, "08:00", 4.0))
         val r = Informes.resumen(lista, Periodo.TODO, hoy, zona)
-        assertEquals(Resumen(2, 6.0, 0.6), r.copy(mediaDiaria = Math.round(r.mediaDiaria * 1e9) / 1e9))
+        assertEquals(2, r.pinchazos)
+        assertEquals(6.0, r.unidades, 0.0)
+        assertEquals(2.0 / 9, r.mediaDiaria, 1e-9) // 2 u en los 9 días completos
+    }
+
+    @Test
+    fun siTodoLoApuntadoEsDeHoyLaMediaEsLaDeHoy() {
+        val lista = listOf(p(hoy, "08:00", 4.0), p(hoy, "14:00", 2.0))
+        assertEquals(Resumen(2, 6.0, 6.0), Informes.resumen(lista, Periodo.SIETE_DIAS, hoy, zona))
+        assertEquals(Resumen(2, 6.0, 6.0), Informes.resumen(lista, Periodo.TODO, hoy, zona))
     }
 
     @Test

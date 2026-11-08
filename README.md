@@ -8,8 +8,8 @@ Todo en local en el móvil, sin cuentas, sin anuncios y sin permiso de Internet.
 - **Registrar**: elige la insulina, la dosis (− y +, o botones rápidos) y la hora ("Ahora", "Hace 15 min"… o cualquiera).
   Último pinchazo (verde si fue hace menos de 3 h), total de hoy, «Deshacer» y «Corregir o borrar».
 - **Informes**: periodo (Hoy / 7 días / 30 días / Todo) y filtro por insulina.
-  - Media diaria total y su reparto entre **rápida** y **basal**, y cuánto sube o baja frente al periodo anterior.
-  - **Basal** de los últimos 14 días: cuántos días se la puso y cuáles se saltó (los de antes del primer registro y el
+  - Media diaria total y su reparto entre insulina **rápida** y **lenta** (basal), y cuánto sube o baja frente al periodo anterior.
+  - **Insulina lenta** de los últimos 14 días: cuántos días se la puso y cuáles se saltó (los de antes del primer registro y el
     de hoy, si aún no, no cuentan como olvidos).
   - Total por día en barras, lo que se pone de media en cada momento del día y gráfico día a día.
   - Historial por días para corregir o borrar, y **compartir un resumen en texto** con el médico.
