@@ -189,8 +189,26 @@ class RegistrarViewModel(
         }
     }
 
+    /**
+     * Borra el pinchazo recién registrado. Lo que la app recuerda como "última dosis" de esa insulina vuelve
+     * a la del pinchazo anterior: si no, mañana saldría preseleccionada una dosis que nunca se puso.
+     * Lo que está elegido ahora en pantalla no se toca.
+     */
     fun deshacer(pinchazo: Pinchazo) {
-        viewModelScope.launch { repositorio.borrar(pinchazo) }
+        viewModelScope.launch {
+            repositorio.borrar(pinchazo)
+            val insulina = repositorio.insulinas.first().firstOrNull { it.nombre == pinchazo.insulina } ?: return@launch
+            val anterior = repositorio.pinchazos.first().firstOrNull { it.insulina == insulina.nombre }
+            val dosis = anterior?.dosis ?: Insulina.DOSIS_POR_DEFECTO
+            ultimas.update { it.orEmpty() + (insulina.id to dosis) }
+            try {
+                memoria.guardarUltimaDosis(insulina.id, dosis)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // No recordarlo no es grave.
+            }
+        }
     }
 
     /** Alta o cambio de una insulina; devuelve el error a enseñar o null. Una nueva queda elegida. */

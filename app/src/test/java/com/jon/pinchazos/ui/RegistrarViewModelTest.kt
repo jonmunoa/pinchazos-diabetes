@@ -159,6 +159,24 @@ class RegistrarViewModelTest {
     }
 
     @Test
+    fun deshacerDevuelveLaUltimaDosisRecordadaALaDelPinchazoAnterior() = runTest(dispatcher) {
+        dao.insertar(Pinchazo(timestamp = ahora - 3 * hora, dosis = 3.0, insulina = Insulina.HUMALOG_JUNIOR))
+        val p = crear()
+        p.vm.elegirDosis(9.0)
+        p.vm.registrar()
+        runCurrent()
+        assertEquals(9.0, memoria.guardada!!, 0.0)
+        val registrado = (p.eventos.single() as EventoRegistro.Registrado).pinchazo
+
+        p.vm.deshacer(registrado)
+        runCurrent()
+        // Mañana saldría preseleccionada la dosis del pinchazo anterior, no la que se deshizo...
+        assertEquals(3.0, memoria.guardada!!, 0.0)
+        // ...pero lo que está elegido ahora en pantalla se queda como estaba.
+        assertEquals(9.0, p.vm.estado.value.dosis!!, 0.0)
+    }
+
+    @Test
     fun siFallaAlGuardarAvisaYSePuedeReintentar() = runTest(dispatcher) {
         dao.fallarAlInsertar = true
         val p = crear()

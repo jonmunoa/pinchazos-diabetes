@@ -100,7 +100,10 @@ fun InformesScreen(
                         onClick = { viewModel.elegirPeriodo(periodo) },
                         shape = SegmentedButtonDefaults.itemShape(i, Periodo.entries.size),
                         icon = {},
-                    ) { Text(periodo.etiqueta, maxLines = 1) }
+                    ) {
+                        // Con letra grande o un idioma de palabras largas ("30 jours"), baja a dos líneas en vez de cortarse.
+                        Text(periodo.etiqueta, maxLines = 2, textAlign = TextAlign.Center)
+                    }
                 }
             }
         }
@@ -256,7 +259,7 @@ private fun Resumen(estado: InformesUiState, modifier: Modifier) {
             estado.comparacion?.let { Comparacion(it) }
             if (estado.periodo != Periodo.HOY) {
                 Text(
-                    T.mediaSinHoy,
+                    if (estado.primerRegistro == estado.hoy) T.mediaSoloHoy else T.mediaSinHoy,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
