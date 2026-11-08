@@ -69,6 +69,7 @@ import com.jon.pinchazos.textos.IdiomaGuardado
 import com.jon.pinchazos.ui.guia.GuiaInicio
 import com.jon.pinchazos.ui.guia.Inicio
 import com.jon.pinchazos.ui.guia.InicioViewModel
+import com.jon.pinchazos.ui.informes.ResumenCompartir
 
 @Composable
 fun PinchazosRaiz() {
@@ -220,7 +221,16 @@ fun PinchazosRaiz() {
                             onEditarInsulina = { hojaInsulina = HojaInsulina(it) },
                         )
                     }
-                    PESTANA_INFORMES -> InformesScreen(informesVm, estadoInformes, onEditar = { editando = it })
+                    PESTANA_INFORMES -> InformesScreen(
+                        informesVm,
+                        estadoInformes,
+                        onEditar = { editando = it },
+                        onCompartir = {
+                            runCatching {
+                                CompartirArchivo.compartirTexto(contexto, ResumenCompartir.texto(estadoInformes), T.asuntoResumen, T.tituloResumen)
+                            }.onFailure { informesVm.avisar(T.noSePudoExportar) }
+                        },
+                    )
                     else -> AjustesScreen(
                         insulinas = estadoInformes.insulinas,
                         version = BuildConfig.VERSION_NAME,

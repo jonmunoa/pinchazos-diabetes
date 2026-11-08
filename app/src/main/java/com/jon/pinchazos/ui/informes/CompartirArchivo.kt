@@ -20,6 +20,16 @@ object CompartirArchivo {
         "application/octet-stream",
     )
 
+    /** Abre el menú de compartir de Android con un texto (sin archivo). */
+    fun compartirTexto(contexto: Context, texto: String, asunto: String, titulo: String) {
+        val envio = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, texto)
+            putExtra(Intent.EXTRA_SUBJECT, asunto)
+        }
+        contexto.startActivity(Intent.createChooser(envio, titulo))
+    }
+
     suspend fun compartir(contexto: Context, nombre: String, tipo: String, contenido: String, asunto: String, titulo: String) {
         val archivo = withContext(Dispatchers.IO) {
             val carpeta = File(contexto.cacheDir, "exportes").apply { mkdirs() }

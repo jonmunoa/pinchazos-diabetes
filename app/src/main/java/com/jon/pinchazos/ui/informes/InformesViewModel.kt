@@ -9,12 +9,15 @@ import com.jon.pinchazos.PinchazosApp
 import com.jon.pinchazos.data.Insulina
 import com.jon.pinchazos.data.Pinchazo
 import com.jon.pinchazos.data.PinchazoRepository
+import com.jon.pinchazos.data.TipoInsulina
 import com.jon.pinchazos.dominio.DiaPinchazos
 import com.jon.pinchazos.dominio.Formatos
 import com.jon.pinchazos.dominio.Informes
 import com.jon.pinchazos.dominio.Periodo
 import com.jon.pinchazos.dominio.Resumen
+import com.jon.pinchazos.dominio.ResumenBasal
 import com.jon.pinchazos.dominio.ResumenFranja
+import com.jon.pinchazos.dominio.TotalDia
 import com.jon.pinchazos.dominio.relojCada
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -39,10 +42,27 @@ data class InformesUiState(
     val periodo: Periodo = Periodo.SIETE_DIAS,
     val hoy: LocalDate = LocalDate.now(),
     val resumen: Resumen = Resumen(0, 0.0, 0.0),
+    /** Las rápidas y las basales por separado; null salvo viendo todas las insulinas y habiendo de las dos. */
+    val resumenRapida: Resumen? = null,
+    val resumenBasal: Resumen? = null,
+    /** Cuánto sube o baja la media diaria frente al periodo anterior (0,1 = un 10 % más); null si no se puede comparar. */
+    val comparacion: Double? = null,
+    /** Los últimos días de basal; null si no se ve ninguna basal. */
+    val basal: ResumenBasal? = null,
     val franjas: List<ResumenFranja> = emptyList(),
+    /** Las franjas son solo de las rápidas (porque también hay basales): una basal por la noche no es "lo que se pone a cenar". */
+    val franjasSoloRapida: Boolean = false,
+    /** Total de cada día, rápida y basal, para el gráfico; vacío en "Hoy". */
+    val totales: List<TotalDia> = emptyList(),
+    val tipos: Map<String, TipoInsulina> = emptyMap(),
+    /** El día del primer registro, para decir desde cuándo es el resumen de "Todo". */
+    val primerRegistro: LocalDate? = null,
     val diasGrafico: List<DiaPinchazos> = emptyList(),
     val historial: List<DiaPinchazos> = emptyList(),
-)
+) {
+    /** El tipo de la insulina de un pinchazo; si ya no está dada de alta, se adivina por el nombre. */
+    fun tipoDe(p: Pinchazo): TipoInsulina = tipos[p.insulina] ?: TipoInsulina.deNombre(p.insulina)
+}
 
 sealed interface EventoInformes {
     data class Mensaje(val texto: String) : EventoInformes
@@ -76,6 +96,13 @@ class InformesViewModel(
         val elegido = filtro?.takeIf { it in filtrables }
         val todos = if (elegido == null) pinchazos else pinchazos.filter { it.insulina == elegido }
         val delPeriodo = Informes.filtrar(todos, periodo, hoy, zona)
+
+        val tipos = insulinas.associate { it.nombre to it.tipo }
+        val tipoDe = { p: Pinchazo -> tipos[p.insulina] ?: TipoInsulina.deNombre(p.insulina) }
+        val rapidas = todos.filter { tipoDe(it) == TipoInsulina.RAPIDA }
+        val basales = todos.filter { tipoDe(it) == TipoInsulina.BASAL }
+        val deLasDos = elegido == null && rapidas.isNotEmpty() && basales.isNotEmpty()
+
         InformesUiState(
             insulinas = insulinas,
             filtrables = filtrables,
@@ -83,7 +110,15 @@ class InformesViewModel(
             periodo = periodo,
             hoy = hoy,
             resumen = Informes.resumen(todos, periodo, hoy, zona),
-            franjas = Informes.porFranja(delPeriodo, zona),
+            resumenRapida = if (deLasDos) Informes.resumenDe(todos, rapidas, periodo, hoy, zona) else null,
+            resumenBasal = if (deLasDos) Informes.resumenDe(todos, basales, periodo, hoy, zona) else null,
+            comparacion = Informes.comparacion(todos, periodo, hoy, zona),
+            basal = Informes.basal(basales, hoy, zona),
+            franjas = Informes.porFranja(if (deLasDos) delPeriodo.filter { tipoDe(it) == TipoInsulina.RAPIDA } else delPeriodo, zona),
+            franjasSoloRapida = deLasDos,
+            totales = if (periodo == Periodo.HOY) emptyList() else Informes.totalesPorDia(todos, tipoDe, periodo, hoy, zona),
+            tipos = tipos,
+            primerRegistro = todos.minOfOrNull { it.timestamp }?.let { Formatos.fecha(it, zona) },
             diasGrafico = Informes.diasGrafico(todos, periodo, hoy, zona),
             historial = Informes.agruparPorDia(delPeriodo, zona),
         )
