@@ -33,6 +33,7 @@ import com.jon.pinchazos.data.Pinchazo
 import com.jon.pinchazos.dominio.Formatos
 import java.time.LocalDate
 import java.time.ZoneId
+import com.jon.pinchazos.textos.T
 
 /**
  * Hoja inferior para cambiar dosis/hora de un registro o borrarlo (con confirmación en la propia
@@ -67,7 +68,7 @@ fun EditarPinchazo(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Column {
-                Text("Editar pinchazo", style = MaterialTheme.typography.titleLarge)
+                Text(T.editarPinchazo, style = MaterialTheme.typography.titleLarge)
                 Text(
                     pinchazo.insulina,
                     style = MaterialTheme.typography.bodyMedium,
@@ -78,7 +79,7 @@ fun EditarPinchazo(
             SelectorDosis(insulina, dosis, onCambiar = { dosis = it })
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Hora", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(T.hora, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
                     "${Formatos.etiquetaCorta(Formatos.fecha(timestamp, zona), hoy)}, ${Formatos.hora(timestamp, zona)}",
                     style = MaterialTheme.typography.titleLarge,
@@ -95,15 +96,17 @@ fun EditarPinchazo(
                 ) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(
-                            "¿Borrar el pinchazo de ${Formatos.unidades(pinchazo.dosis)} " +
-                                "${Formatos.cuando(pinchazo.timestamp, hoy, zona)}?",
+                            T.borrarPinchazoPregunta(
+                                Formatos.unidades(pinchazo.dosis),
+                                Formatos.cuando(pinchazo.timestamp, hoy, zona),
+                            ),
                             style = MaterialTheme.typography.titleMedium,
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             TextButton(
                                 onClick = { confirmandoBorrado = false },
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                            ) { Text("Cancelar") }
+                            ) { Text(T.cancelar) }
                             Button(
                                 onClick = {
                                     if (!hecho) {
@@ -116,7 +119,7 @@ fun EditarPinchazo(
                                     contentColor = MaterialTheme.colorScheme.onError,
                                 ),
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                            ) { Text("Sí, borrar") }
+                            ) { Text(T.siBorrar) }
                         }
                     }
                 }
@@ -126,7 +129,7 @@ fun EditarPinchazo(
                         onClick = { confirmandoBorrado = true },
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                    ) { Text("Borrar") }
+                    ) { Text(T.borrar) }
                     Button(
                         onClick = {
                             if (!hecho) {
@@ -135,7 +138,7 @@ fun EditarPinchazo(
                             }
                         },
                         modifier = Modifier.weight(2f).heightIn(min = 48.dp),
-                    ) { Text("Guardar") }
+                    ) { Text(T.guardar) }
                 }
             }
         }

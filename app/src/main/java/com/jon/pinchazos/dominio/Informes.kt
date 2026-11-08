@@ -1,27 +1,45 @@
 package com.jon.pinchazos.dominio
 
 import com.jon.pinchazos.data.Pinchazo
+import com.jon.pinchazos.textos.T
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
-enum class Periodo(val etiqueta: String, val dias: Int?) {
-    HOY("Hoy", 1),
-    SIETE_DIAS("7 días", 7),
-    TREINTA_DIAS("30 días", 30),
-    TODO("Todo", null),
+enum class Periodo(val dias: Int?) {
+    HOY(1),
+    SIETE_DIAS(7),
+    TREINTA_DIAS(30),
+    TODO(null);
+
+    val etiqueta: String
+        get() = when (this) {
+            HOY -> T.hoy
+            SIETE_DIAS -> T.periodo7
+            TREINTA_DIAS -> T.periodo30
+            TODO -> T.periodoTodo
+        }
 }
 
 /** Franjas del día; [hasta] es exclusivo. */
-enum class Franja(val nombre: String, val desde: Int, val hasta: Int) {
-    MADRUGADA("Madrugada", 0, 6),
-    MANANA("Mañana", 6, 12),
-    MEDIODIA("Mediodía", 12, 16),
-    TARDE("Tarde", 16, 20),
-    NOCHE("Noche", 20, 24);
+enum class Franja(val desde: Int, val hasta: Int) {
+    MADRUGADA(0, 6),
+    MANANA(6, 12),
+    MEDIODIA(12, 16),
+    TARDE(16, 20),
+    NOCHE(20, 24);
 
-    val rango: String get() = "$desde–$hasta h"
+    val nombre: String
+        get() = when (this) {
+            MADRUGADA -> T.franjaMadrugada
+            MANANA -> T.franjaManana
+            MEDIODIA -> T.franjaMediodia
+            TARDE -> T.franjaTarde
+            NOCHE -> T.franjaNoche
+        }
+
+    val rango: String get() = T.franjaRango(desde, hasta)
 
     companion object {
         fun de(hora: Int): Franja = entries.first { hora >= it.desde && hora < it.hasta }

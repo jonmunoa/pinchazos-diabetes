@@ -33,6 +33,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlin.math.abs
 import com.jon.pinchazos.dominio.Formatos
+import com.jon.pinchazos.textos.T
 
 /**
  * Elegir fecha y luego hora. No deja elegir días futuros, y si el día es hoy tampoco
@@ -67,9 +68,9 @@ fun SelectorFechaHora(inicial: Long, onElegido: (Long) -> Unit, onCancelar: () -
                             Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
                         }
                     },
-                ) { Text("Siguiente") }
+                ) { Text(T.siguiente) }
             },
-            dismissButton = { TextButton(onClick = onCancelar) { Text("Cancelar") } },
+            dismissButton = { TextButton(onClick = onCancelar) { Text(T.cancelar) } },
         ) {
             DatePicker(state = estado)
         }
@@ -83,7 +84,7 @@ fun SelectorFechaHora(inicial: Long, onElegido: (Long) -> Unit, onCancelar: () -
         val futuro = elegido > System.currentTimeMillis()
         AlertDialog(
             onDismissRequest = onCancelar,
-            title = { Text("Hora del pinchazo") },
+            title = { Text(T.horaDelPinchazo) },
             text = {
                 Column(
                     Modifier.fillMaxWidth(),
@@ -93,7 +94,7 @@ fun SelectorFechaHora(inicial: Long, onElegido: (Long) -> Unit, onCancelar: () -
                     TimePicker(state = estado)
                     if (futuro) {
                         Text(
-                            "No puede ser una hora futura",
+                            T.noPuedeSerFutura,
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodyMedium,
                         )
@@ -101,9 +102,9 @@ fun SelectorFechaHora(inicial: Long, onElegido: (Long) -> Unit, onCancelar: () -
                 }
             },
             confirmButton = {
-                TextButton(enabled = !futuro, onClick = { onElegido(elegido) }) { Text("Aceptar") }
+                TextButton(enabled = !futuro, onClick = { onElegido(elegido) }) { Text(T.aceptar) }
             },
-            dismissButton = { TextButton(onClick = { fecha = null }) { Text("Atrás") } },
+            dismissButton = { TextButton(onClick = { fecha = null }) { Text(T.atras) } },
         )
     }
 }
@@ -120,7 +121,7 @@ private const val MINUTO = 60_000L
 fun ElegirMomento(elegido: Long?, ahora: Long, onElegir: (Long?) -> Unit, permitirAhora: Boolean = true) {
     var otra by remember { mutableStateOf(false) }
     val zona = remember { ZoneId.systemDefault() }
-    val atras = listOf(15L to "Hace 15 min", 30L to "Hace 30 min", 60L to "Hace 1 h", 120L to "Hace 2 h")
+    val atras = listOf(15L to T.hace15, 30L to T.hace30, 60L to T.hace1h, 120L to T.hace2h)
     // Un botón rápido cuenta como elegido si coincide al minuto con lo elegido.
     fun coincide(minutos: Long) = elegido != null && abs(elegido - (ahora - minutos * MINUTO)) < MINUTO
     val esRapido = elegido == null || atras.any { coincide(it.first) }
@@ -128,10 +129,10 @@ fun ElegirMomento(elegido: Long?, ahora: Long, onElegir: (Long?) -> Unit, permit
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Chip("Ahora", elegido == null || (!permitirAhora && coincide(0))) { onElegir(if (permitirAhora) null else ahora) }
+        Chip(T.ahora, elegido == null || (!permitirAhora && coincide(0))) { onElegir(if (permitirAhora) null else ahora) }
         atras.forEach { (minutos, texto) -> Chip(texto, coincide(minutos)) { onElegir(ahora - minutos * MINUTO) } }
         val textoOtra = if (esRapido || elegido == null) {
-            "Otra…"
+            T.otra
         } else {
             val hoy = Instant.ofEpochMilli(ahora).atZone(zona).toLocalDate()
             "${Formatos.etiquetaCorta(Formatos.fecha(elegido, zona), hoy)}, " +

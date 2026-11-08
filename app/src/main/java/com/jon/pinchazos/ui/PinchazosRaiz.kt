@@ -58,6 +58,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.ZoneId
+import com.jon.pinchazos.textos.T
 
 @Composable
 fun PinchazosRaiz() {
@@ -81,7 +82,7 @@ fun PinchazosRaiz() {
                     contexto.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
                 }.getOrNull()
             }
-            if (texto == null) informesVm.avisar("No se pudo leer el archivo") else informesVm.importarCsv(texto)
+            if (texto == null) informesVm.avisar(T.noSePudoLeerArchivo) else informesVm.importarCsv(texto)
         }
     }
 
@@ -95,9 +96,11 @@ fun PinchazosRaiz() {
                         is EventoRegistro.Registrado -> {
                             val p = evento.pinchazo
                             val zona = ZoneId.systemDefault()
-                            val texto = "Registrado: ${Formatos.unidades(p.dosis)} " +
-                                Formatos.cuando(p.timestamp, LocalDate.now(zona), zona)
-                            val r = snackbar.showSnackbar(texto, actionLabel = "Deshacer", duration = SnackbarDuration.Long)
+                            val texto = T.registradoAviso(
+                                Formatos.unidades(p.dosis),
+                                Formatos.cuando(p.timestamp, LocalDate.now(zona), zona),
+                            )
+                            val r = snackbar.showSnackbar(texto, actionLabel = T.deshacer, duration = SnackbarDuration.Long)
                             if (r == SnackbarResult.ActionPerformed) registrarVm.deshacer(p)
                         }
                         is EventoRegistro.Error -> snackbar.showSnackbar(evento.texto, duration = SnackbarDuration.Long)
@@ -115,9 +118,11 @@ fun PinchazosRaiz() {
                             val p = evento.pinchazo
                             val zona = ZoneId.systemDefault()
                             val r = snackbar.showSnackbar(
-                                "Borrado: ${Formatos.unidades(p.dosis)} " +
+                                T.borradoAviso(
+                                    Formatos.unidades(p.dosis),
                                     Formatos.cuando(p.timestamp, LocalDate.now(zona), zona),
-                                actionLabel = "Deshacer",
+                                ),
+                                actionLabel = T.deshacer,
                                 duration = SnackbarDuration.Long,
                             )
                             if (r == SnackbarResult.ActionPerformed) informesVm.restaurar(p)
@@ -135,9 +140,9 @@ fun PinchazosRaiz() {
         },
         bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest, tonalElevation = 0.dp) {
-                Pestana(PESTANA_REGISTRAR, pestana, Iconos.Gota, "Registrar") { pestana = it }
-                Pestana(PESTANA_INFORMES, pestana, Iconos.Barras, "Informes") { pestana = it }
-                Pestana(PESTANA_AJUSTES, pestana, Iconos.Ajustes, "Ajustes") { pestana = it }
+                Pestana(PESTANA_REGISTRAR, pestana, Iconos.Gota, T.pestanaRegistrar) { pestana = it }
+                Pestana(PESTANA_INFORMES, pestana, Iconos.Barras, T.pestanaInformes) { pestana = it }
+                Pestana(PESTANA_AJUSTES, pestana, Iconos.Ajustes, T.pestanaAjustes) { pestana = it }
             }
         },
     ) { relleno ->
@@ -181,7 +186,7 @@ fun PinchazosRaiz() {
                             scope.launch {
                                 val csv = informesVm.exportarCsv()
                                 runCatching { CompartirCsv.compartir(contexto, csv) }
-                                    .onFailure { informesVm.avisar("No se pudo exportar") }
+                                    .onFailure { informesVm.avisar(T.noSePudoExportar) }
                             }
                         },
                         onImportar = { importar.launch(CompartirCsv.TIPOS_IMPORTABLES) },

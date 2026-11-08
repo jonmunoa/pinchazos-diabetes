@@ -20,7 +20,7 @@ class CsvPinchazosTest {
             ),
             zona,
         )
-        val lineas = csv.removePrefix("﻿").trim().lines()
+        val lineas = csv.removePrefix("\uFEFF").trim().lines()
         assertEquals(CsvPinchazos.CABECERA, lineas[0])
         assertEquals("2026-10-27;08:05;Humalog Junior;2", lineas[1])
         assertEquals("2026-10-28;14:10;Humalog Junior;4,5", lineas[2])
@@ -51,6 +51,20 @@ class CsvPinchazosTest {
         assertEquals(listOf(ts("2026-10-28T09:30"), ts("2026-10-28T14:00")), r.pinchazos.map { it.timestamp })
         assertEquals(listOf(3.5, 1.5), r.pinchazos.map { it.dosis })
         assertTrue(r.pinchazos.all { it.insulina == Insulina.HUMALOG_JUNIOR })
+    }
+
+    @Test
+    fun elArchivoEmpiezaConLaMarcaDeOrdenDeBytesParaExcel() {
+        val csv = CsvPinchazos.escribir(emptyList(), zona)
+        assertEquals(0xFEFF, csv.first().code)
+    }
+
+    @Test
+    fun seLeeIgualConYSinLaMarcaDeOrdenDeBytes() {
+        val sin = listOf("fecha;hora;insulina;dosis", "2026-10-28;14:10;Humalog Junior;4,5").joinToString("\r\n")
+        val con = "\uFEFF" + sin
+        assertEquals(CsvPinchazos.leer(sin, zona), CsvPinchazos.leer(con, zona))
+        assertEquals(1, CsvPinchazos.leer(con, zona).pinchazos.size)
     }
 
     @Test(expected = IllegalArgumentException::class)

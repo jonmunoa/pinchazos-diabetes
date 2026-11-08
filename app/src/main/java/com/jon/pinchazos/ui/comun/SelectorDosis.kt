@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jon.pinchazos.data.Insulina
 import com.jon.pinchazos.dominio.Formatos
+import com.jon.pinchazos.textos.T
 
 /** Encoge un poco el elemento mientras se pulsa, para que se note que responde. */
 @Composable
@@ -55,14 +56,14 @@ fun Modifier.encogerAlPulsar(interaccion: InteractionSource, escala: Float = 0.9
  */
 @Composable
 fun SelectorDosis(insulina: Insulina, dosis: Double, onCambiar: (Double) -> Unit, modifier: Modifier = Modifier) {
-    val paso = if (insulina.paso == 0.5) "media unidad" else "${Formatos.numero(insulina.paso)} u"
+    val paso = if (insulina.paso == 0.5) T.mediaUnidad else Formatos.unidades(insulina.paso)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            BotonPaso("−", "Restar $paso", enabled = dosis > 0) {
+            BotonPaso("−", T.restarPaso(paso), enabled = dosis > 0) {
                 onCambiar(insulina.sumarPasos(dosis, -1))
             }
             Row(verticalAlignment = Alignment.Bottom) {
@@ -75,13 +76,13 @@ fun SelectorDosis(insulina: Insulina, dosis: Double, onCambiar: (Double) -> Unit
                     ),
                 )
                 Text(
-                    " u",
+                    " ${T.unidadAbreviada}",
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 10.dp),
                 )
             }
-            BotonPaso("+", "Sumar $paso", enabled = dosis < insulina.tope) {
+            BotonPaso("+", T.sumarPaso(paso), enabled = dosis < insulina.tope) {
                 onCambiar(insulina.sumarPasos(dosis, 1))
             }
         }

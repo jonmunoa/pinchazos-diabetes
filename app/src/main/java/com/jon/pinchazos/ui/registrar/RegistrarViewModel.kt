@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.ZoneId
+import com.jon.pinchazos.textos.T
 
 /** Qué puede hacer ahora el botón "Registrar pinchazo". */
 enum class EstadoBoton {
@@ -181,7 +182,7 @@ class RegistrarViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                canal.send(EventoRegistro.Error("No se ha podido guardar. Vuelve a intentarlo."))
+                canal.send(EventoRegistro.Error(T.noSeHaPodidoGuardar))
             } finally {
                 seleccion.update { it.copy(boton = EstadoBoton.LISTO) }
             }

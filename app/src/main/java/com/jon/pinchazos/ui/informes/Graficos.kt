@@ -33,6 +33,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.sqrt
+import com.jon.pinchazos.textos.T
 
 /** Barras horizontales de unidades por franja del día. */
 @Composable
@@ -99,9 +100,9 @@ fun GraficoCuandoCuanto(dias: List<DiaPinchazos>, hoy: LocalDate, modifier: Modi
     val alturaCabecera = 22.dp
     val descripcion = dias.joinToString(". ") { d ->
         "${Formatos.etiquetaDia(d.fecha, hoy)}: " + if (d.pinchazos.isEmpty()) {
-            "sin pinchazos"
+            T.sinPinchazos
         } else {
-            d.pinchazos.joinToString { "${Formatos.unidades(it.dosis)} a las ${Formatos.hora(it.timestamp, zona)}" }
+            d.pinchazos.joinToString { T.unidadesALas(Formatos.unidades(it.dosis), Formatos.hora(it.timestamp, zona)) }
         }
     }
 

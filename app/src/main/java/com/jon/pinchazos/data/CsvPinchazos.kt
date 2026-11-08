@@ -7,6 +7,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToLong
+import com.jon.pinchazos.textos.T
 
 /**
  * CSV con columnas fecha;hora;insulina;dosis. Usa punto y coma y coma decimal ("4,5")
@@ -18,7 +19,7 @@ object CsvPinchazos {
     /** Más que esto en un pinchazo es un error del archivo. */
     private const val MAX_DOSIS = 100.0
 
-    private const val BOM = '﻿'
+    private const val BOM = '\uFEFF'
     private val FECHA = DateTimeFormatter.ISO_LOCAL_DATE
     private val FECHA_ES = DateTimeFormatter.ofPattern("d/M/yyyy")
     private val HORA = DateTimeFormatter.ofPattern("HH:mm")
@@ -33,14 +34,14 @@ object CsvPinchazos {
             append(FECHA.format(momento)).append(';')
             append(HORA.format(momento)).append(';')
             append(campo(p.insulina)).append(';')
-            append(Formatos.numero(p.dosis)).append("\r\n")
+            append(Formatos.numeroCsv(p.dosis)).append("\r\n")
         }
     }
 
     /** @throws IllegalArgumentException si el archivo está vacío o no tiene las columnas esperadas. */
     fun leer(texto: String, zona: ZoneId): Lectura {
         val lineas = texto.removePrefix(BOM.toString()).lines().filter { it.isNotBlank() }
-        require(lineas.isNotEmpty()) { "El archivo está vacío" }
+        require(lineas.isNotEmpty()) { T.archivoVacio }
 
         val separador = if (lineas.first().contains(';')) ';' else ','
         val cabecera = dividir(lineas.first(), separador).map { it.trim().lowercase() }
@@ -48,9 +49,7 @@ object CsvPinchazos {
         val iHora = cabecera.indexOf("hora")
         val iInsulina = cabecera.indexOf("insulina")
         val iDosis = cabecera.indexOf("dosis")
-        require(iFecha >= 0 && iHora >= 0 && iDosis >= 0) {
-            "El archivo no tiene las columnas fecha, hora y dosis"
-        }
+        require(iFecha >= 0 && iHora >= 0 && iDosis >= 0) { T.faltanColumnas }
 
         var errores = 0
         val pinchazos = lineas.drop(1).mapNotNull { linea ->

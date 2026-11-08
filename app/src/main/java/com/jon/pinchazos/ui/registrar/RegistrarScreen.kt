@@ -54,6 +54,7 @@ import com.jon.pinchazos.ui.comun.TextoCambiante
 import com.jon.pinchazos.ui.comun.encogerAlPulsar
 import com.jon.pinchazos.ui.theme.LocalColoresExtra
 import java.time.ZoneId
+import com.jon.pinchazos.textos.T
 
 @Composable
 fun RegistrarScreen(
@@ -91,7 +92,7 @@ fun RegistrarScreen(
                 modifier = Modifier.alpha(if (estado.dosis == null) 0f else 1f),
             )
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("¿Cuándo?", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(T.cuando, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 ElegirMomento(estado.horaElegida, estado.ahora, onHora)
             }
             Spacer(Modifier.heightIn(min = 4.dp))
@@ -109,15 +110,15 @@ private fun SinInsulinas(onNueva: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("No hay ninguna insulina", style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        Text(T.noHayInsulina, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Text(
-            "Añade la que te pinchas: su nombre, si la pluma marca medias unidades y la dosis máxima.",
+            T.noHayInsulinaTexto,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.heightIn(min = 8.dp))
-        Button(onClick = onNueva, modifier = Modifier.heightIn(min = 48.dp)) { Text("Añadir insulina") }
+        Button(onClick = onNueva, modifier = Modifier.heightIn(min = 48.dp)) { Text(T.anadirInsulina) }
     }
 }
 
@@ -143,7 +144,7 @@ private fun TarjetaUltimo(estado: RegistrarUiState, onCorregir: (Pinchazo) -> Un
             val ultimo = estado.ultimo
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Último pinchazo",
+                    T.ultimoPinchazo,
                     style = MaterialTheme.typography.labelLarge,
                     color = texto.copy(alpha = 0.8f),
                     modifier = Modifier.weight(1f),
@@ -153,11 +154,11 @@ private fun TarjetaUltimo(estado: RegistrarUiState, onCorregir: (Pinchazo) -> Un
                         onClick = { onCorregir(ultimo) },
                         colors = ButtonDefaults.textButtonColors(contentColor = texto),
                         modifier = Modifier.heightIn(min = 40.dp),
-                    ) { Text("Corregir o borrar") }
+                    ) { Text(T.corregirOBorrar) }
                 }
             }
             if (ultimo == null) {
-                Text("Todavía no hay ninguno", style = MaterialTheme.typography.titleLarge)
+                Text(T.todaviaNoHayNinguno, style = MaterialTheme.typography.titleLarge)
             } else {
                 TextoCambiante(
                     Formatos.transcurrido(ultimo.timestamp, estado.ahora),
@@ -170,7 +171,7 @@ private fun TarjetaUltimo(estado: RegistrarUiState, onCorregir: (Pinchazo) -> Un
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp), color = texto.copy(alpha = 0.15f))
             TextoCambiante(
-                "Hoy: ${Formatos.pinchazos(estado.hoyPinchazos)} · ${Formatos.unidades(estado.hoyUnidades)}",
+                T.hoyResumen(Formatos.pinchazos(estado.hoyPinchazos), Formatos.unidades(estado.hoyUnidades)),
                 MaterialTheme.typography.bodyMedium,
             )
         }
@@ -217,7 +218,7 @@ private fun SelectorInsulina(
                     .semantics {
                         selected = esElegida
                         role = Role.Tab
-                        onLongClick(label = "Editar ${i.nombre}") {
+                        onLongClick(label = T.editarInsulinaDe(i.nombre)) {
                             onEditar(i)
                             true
                         }
@@ -237,7 +238,7 @@ private fun SelectorInsulina(
                 }
             }
         }
-        TextButton(onClick = onNueva) { Text("+ Añadir") }
+        TextButton(onClick = onNueva) { Text(T.masAnadir) }
     }
 }
 
@@ -269,15 +270,15 @@ private fun BotonRegistrar(estado: RegistrarUiState, onRegistrar: () -> Unit) {
             .encogerAlPulsar(interaccion, escala = 0.97f),
     ) {
         if (boton == EstadoBoton.REGISTRADO) {
-            Text("✓ Registrado", style = MaterialTheme.typography.titleLarge)
+            Text(T.registrado, style = MaterialTheme.typography.titleLarge)
         } else {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Registrar pinchazo", style = MaterialTheme.typography.titleLarge)
+                Text(T.registrarPinchazo, style = MaterialTheme.typography.titleLarge)
                 val dosis = estado.dosis
                 if (dosis != null) {
                     val cuando = estado.horaElegida?.let {
                         Formatos.cuando(it, Formatos.fecha(estado.ahora, zona), zona)
-                    } ?: "ahora"
+                    } ?: T.ahoraMinuscula
                     Text(
                         "${Formatos.unidades(dosis)} · $cuando",
                         style = MaterialTheme.typography.bodyMedium,

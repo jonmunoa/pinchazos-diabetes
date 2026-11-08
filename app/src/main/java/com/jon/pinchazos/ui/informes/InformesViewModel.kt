@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
+import com.jon.pinchazos.textos.T
 
 data class InformesUiState(
     /** Todas las insulinas, también las archivadas (para editar sus pinchazos). */
@@ -99,7 +100,7 @@ class InformesViewModel(
     fun actualizar(pinchazo: Pinchazo) {
         viewModelScope.launch {
             repositorio.actualizar(pinchazo)
-            canal.send(EventoInformes.Mensaje("Pinchazo actualizado"))
+            canal.send(EventoInformes.Mensaje(T.pinchazoActualizado))
         }
     }
 
@@ -121,12 +122,12 @@ class InformesViewModel(
             val mensaje = try {
                 val r = repositorio.importarCsv(texto)
                 buildString {
-                    append(if (r.importados == 1) "Importado 1 pinchazo" else "Importados ${r.importados} pinchazos")
-                    if (r.duplicados > 0) append(" · ${r.duplicados} ya estaban")
-                    if (r.lineasConError > 0) append(" · ${r.lineasConError} con errores")
+                    append(T.importados(r.importados))
+                    if (r.duplicados > 0) append(" · ${T.yaEstaban(r.duplicados)}")
+                    if (r.lineasConError > 0) append(" · ${T.conErrores(r.lineasConError)}")
                 }
             } catch (e: IllegalArgumentException) {
-                "No se pudo importar: ${e.message}"
+                T.noSePudoImportar(e.message.orEmpty())
             }
             canal.send(EventoInformes.Mensaje(mensaje))
         }

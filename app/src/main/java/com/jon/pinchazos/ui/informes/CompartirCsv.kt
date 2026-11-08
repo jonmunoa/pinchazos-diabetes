@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.LocalDate
+import com.jon.pinchazos.textos.T
 
 object CompartirCsv {
     /** Tipos que aceptamos al importar; muchos gestores de archivos marcan los .csv de forma distinta. */
@@ -30,10 +31,10 @@ object CompartirCsv {
         val envio = Intent(Intent.ACTION_SEND).apply {
             type = "text/csv"
             putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(Intent.EXTRA_SUBJECT, "Pinchazos de insulina")
+            putExtra(Intent.EXTRA_SUBJECT, T.asuntoExportar)
             clipData = ClipData.newRawUri(archivo.name, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        contexto.startActivity(Intent.createChooser(envio, "Exportar CSV"))
+        contexto.startActivity(Intent.createChooser(envio, T.tituloExportar))
     }
 }

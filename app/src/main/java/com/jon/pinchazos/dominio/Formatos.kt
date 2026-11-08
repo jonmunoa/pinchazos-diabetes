@@ -1,5 +1,6 @@
 package com.jon.pinchazos.dominio
 
+import com.jon.pinchazos.textos.T
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.time.Instant
@@ -8,26 +9,25 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** Textos con formato español: coma decimal, "hace 2 h 15 min", "Lunes, 26 de octubre"… */
+/** Textos con el formato del idioma en uso: coma o punto decimal, "hace 2 h 15 min", "Lunes, 26 de octubre"… */
 object Formatos {
+    /** Para lo que no cambia con el idioma: el CSV siempre lleva coma decimal. */
     val ES: Locale = Locale.forLanguageTag("es-ES")
 
-    private val SIMBOLOS = DecimalFormatSymbols(ES)
-    private val HORA = DateTimeFormatter.ofPattern("HH:mm", ES)
-    private val DIA_LARGO = DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", ES)
-    private val DIA_LARGO_CON_ANO = DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM 'de' yyyy", ES)
-    private val DIA_CORTO = DateTimeFormatter.ofPattern("EEE d", ES)
-    private val DIA_MES = DateTimeFormatter.ofPattern("d/M", ES)
+    private fun formato(patron: String): DateTimeFormatter = DateTimeFormatter.ofPattern(patron, T.locale)
 
-    /** 4.5 → "4,5"; 4.0 → "4" */
-    fun numero(valor: Double): String = DecimalFormat("0.#", SIMBOLOS).format(valor)
+    /** 4.5 → "4,5" (o "4.5" en inglés); 4.0 → "4" */
+    fun numero(valor: Double): String = DecimalFormat("0.#", DecimalFormatSymbols(T.locale)).format(valor)
 
-    fun unidades(valor: Double): String = "${numero(valor)} u"
+    /** Como [numero], pero siempre con coma: lo que se escribe en el CSV, que se lee igual en cualquier idioma. */
+    fun numeroCsv(valor: Double): String = DecimalFormat("0.#", DecimalFormatSymbols(ES)).format(valor)
 
-    fun pinchazos(n: Int): String = if (n == 1) "1 pinchazo" else "$n pinchazos"
+    fun unidades(valor: Double): String = "${numero(valor)} ${T.unidadAbreviada}"
+
+    fun pinchazos(n: Int): String = T.pinchazos(n)
 
     fun hora(timestamp: Long, zona: ZoneId): String =
-        HORA.format(Instant.ofEpochMilli(timestamp).atZone(zona))
+        formato("HH:mm").format(Instant.ofEpochMilli(timestamp).atZone(zona))
 
     fun fecha(timestamp: Long, zona: ZoneId): LocalDate =
         Instant.ofEpochMilli(timestamp).atZone(zona).toLocalDate()
@@ -35,14 +35,14 @@ object Formatos {
     /** "hace 2 h 15 min", "hace 5 min", "hace 1 d 3 h" */
     fun transcurrido(desde: Long, ahora: Long): String {
         val minutos = ((ahora - desde) / 60_000).coerceAtLeast(0)
-        if (minutos < 1) return "hace menos de 1 min"
+        if (minutos < 1) return T.haceMenosDeUnMinuto
         val dias = minutos / (24 * 60)
         val horas = (minutos % (24 * 60)) / 60
         val mins = minutos % 60
         return when {
-            dias > 0 -> "hace $dias d $horas h"
-            horas > 0 -> "hace $horas h $mins min"
-            else -> "hace $mins min"
+            dias > 0 -> T.haceDiasHoras(dias, horas)
+            horas > 0 -> T.haceHorasMinutos(horas, mins)
+            else -> T.haceMinutos(mins)
         }
     }
 
@@ -51,25 +51,25 @@ object Formatos {
         val dia = fecha(timestamp, zona)
         val hora = hora(timestamp, zona)
         return when (dia) {
-            hoy -> "a las $hora"
-            hoy.minusDays(1) -> "ayer a las $hora"
-            else -> "el ${DIA_MES.format(dia)} a las $hora"
+            hoy -> T.aLas(hora)
+            hoy.minusDays(1) -> T.ayerALas(hora)
+            else -> T.elDiaALas(formato(T.patronDiaMes).format(dia), hora)
         }
     }
 
     /** "Hoy", "Ayer", "Lunes, 26 de octubre" (con año si no es el actual). */
     fun etiquetaDia(dia: LocalDate, hoy: LocalDate): String = when (dia) {
-        hoy -> "Hoy"
-        hoy.minusDays(1) -> "Ayer"
-        else -> (if (dia.year == hoy.year) DIA_LARGO else DIA_LARGO_CON_ANO).format(dia).capitalizada()
+        hoy -> T.hoy
+        hoy.minusDays(1) -> T.ayer
+        else -> formato(if (dia.year == hoy.year) T.patronDiaLargo else T.patronDiaLargoConAno).format(dia).capitalizada()
     }
 
     /** "Hoy", "Ayer", "Lun 26" */
     fun etiquetaCorta(dia: LocalDate, hoy: LocalDate): String = when (dia) {
-        hoy -> "Hoy"
-        hoy.minusDays(1) -> "Ayer"
-        else -> DIA_CORTO.format(dia).replace(".", "").capitalizada()
+        hoy -> T.hoy
+        hoy.minusDays(1) -> T.ayer
+        else -> formato(T.patronDiaCorto).format(dia).replace(".", "").capitalizada()
     }
 
-    private fun String.capitalizada() = replaceFirstChar { it.titlecase(ES) }
+    private fun String.capitalizada() = replaceFirstChar { it.titlecase(T.locale) }
 }

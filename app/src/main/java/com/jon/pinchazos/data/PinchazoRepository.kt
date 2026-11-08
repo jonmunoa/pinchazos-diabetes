@@ -2,6 +2,7 @@ package com.jon.pinchazos.data
 
 import kotlinx.coroutines.flow.Flow
 import java.time.ZoneId
+import com.jon.pinchazos.textos.T
 
 data class ResultadoImportacion(val importados: Int, val duplicados: Int, val lineasConError: Int)
 
@@ -41,11 +42,11 @@ class PinchazoRepository(
      */
     suspend fun guardarInsulina(insulina: Insulina): String? {
         val nombre = insulina.nombre.trim()
-        if (nombre.isEmpty()) return "Ponle un nombre"
-        if (insulina.maximo <= 0) return "Pon una dosis máxima, por ejemplo 12"
+        if (nombre.isEmpty()) return T.errorPonleNombre
+        if (insulina.maximo <= 0) return T.errorPonDosisMaxima
         val todas = insulinaDao.todas()
         if (todas.any { it.id != insulina.id && it.nombre.equals(nombre, ignoreCase = true) }) {
-            return "Ya hay una insulina que se llama así"
+            return T.errorInsulinaRepetida
         }
         val limpia = insulina.copy(nombre = nombre)
         val anterior = todas.firstOrNull { it.id == insulina.id }
