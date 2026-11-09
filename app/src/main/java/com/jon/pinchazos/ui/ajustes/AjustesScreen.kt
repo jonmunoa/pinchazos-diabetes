@@ -52,8 +52,6 @@ fun AjustesScreen(
     onEditarInsulina: (Insulina) -> Unit,
     onGuardarCopia: () -> Unit,
     onRestaurarCopia: () -> Unit,
-    onExportar: () -> Unit,
-    onImportar: () -> Unit,
     onIdioma: (String?) -> Unit,
     onGuia: () -> Unit,
     onPrivacidad: () -> Unit,
@@ -117,10 +115,6 @@ fun AjustesScreen(
                 Fila(onClick = onGuardarCopia) { Etiqueta(T.guardarCopia) }
                 Separador()
                 Fila(onClick = onRestaurarCopia) { Etiqueta(T.restaurarCopia) }
-                Separador()
-                Fila(onClick = onExportar) { Etiqueta(T.exportarCsv) }
-                Separador()
-                Fila(onClick = onImportar) { Etiqueta(T.importarCsv) }
             }
         }
 

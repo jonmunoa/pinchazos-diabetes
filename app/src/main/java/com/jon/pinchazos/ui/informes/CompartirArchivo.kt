@@ -10,16 +10,6 @@ import java.io.File
 
 /** Guarda un archivo de texto en la caché y abre el menú de compartir de Android (correo, nube, Archivos…). */
 object CompartirArchivo {
-    /** Tipos que aceptamos al importar un CSV; muchos gestores de archivos marcan los .csv de forma distinta. */
-    val TIPOS_CSV = arrayOf(
-        "text/csv",
-        "text/comma-separated-values",
-        "text/plain",
-        "application/csv",
-        "application/vnd.ms-excel",
-        "application/octet-stream",
-    )
-
     /** Abre el menú de compartir de Android con un texto (sin archivo). */
     fun compartirTexto(contexto: Context, texto: String, asunto: String, titulo: String) {
         val envio = Intent(Intent.ACTION_SEND).apply {

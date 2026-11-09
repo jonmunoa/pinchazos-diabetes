@@ -153,8 +153,6 @@ class InformesViewModel(
         viewModelScope.launch { repositorio.restaurar(pinchazo) }
     }
 
-    suspend fun exportarCsv(): String = repositorio.exportarCsv()
-
     suspend fun exportarCopia(): String = repositorio.exportarCopia()
 
     /** Restaura una copia de seguridad (JSON): añade lo que falte y avisa de lo que ha traído. */
@@ -169,22 +167,6 @@ class InformesViewModel(
                 }
             } catch (e: IllegalArgumentException) {
                 T.noSePudoRestaurar(e.message.orEmpty())
-            }
-            canal.send(EventoInformes.Mensaje(mensaje))
-        }
-    }
-
-    fun importarCsv(texto: String) {
-        viewModelScope.launch {
-            val mensaje = try {
-                val r = repositorio.importarCsv(texto)
-                buildString {
-                    append(T.importados(r.importados))
-                    if (r.duplicados > 0) append(" · ${T.yaEstaban(r.duplicados)}")
-                    if (r.lineasConError > 0) append(" · ${T.conErrores(r.lineasConError)}")
-                }
-            } catch (e: IllegalArgumentException) {
-                T.noSePudoImportar(e.message.orEmpty())
             }
             canal.send(EventoInformes.Mensaje(mensaje))
         }

@@ -61,27 +61,6 @@ class PinchazoRepositoryTest {
     }
 
     @Test
-    fun exportarEImportarNoDuplica() = runTest {
-        repo.registrar(4.5, Insulina.humalogJunior(), ts("2026-10-28T14:10"))
-        repo.registrar(2.0, Insulina.humalogJunior(), ts("2026-10-27T08:05"))
-        val csv = repo.exportarCsv()
-
-        val otraVez = repo.importarCsv(csv)
-        assertEquals(ResultadoImportacion(importados = 0, duplicados = 2, lineasConError = 0), otraVez)
-
-        val nuevo = csv + "2026-10-26;22:30;Humalog Junior;3\r\n"
-        assertEquals(ResultadoImportacion(1, 2, 0), repo.importarCsv(nuevo))
-        assertEquals(3, repo.pinchazos.first().size)
-    }
-
-    @Test
-    fun importarEnBaseVaciaRestauraLaCopia() = runTest {
-        val csv = "fecha;hora;insulina;dosis\n2026-10-28;09:00;Humalog Junior;3,5\n2026-10-28;13:00;Humalog Junior;5\n"
-        assertEquals(ResultadoImportacion(2, 0, 0), repo.importarCsv(csv))
-        assertEquals(listOf(5.0, 3.5), repo.pinchazos.first().map { it.dosis })
-    }
-
-    @Test
     fun laBaseNuevaEmpiezaConHumalogJunior() = runTest {
         assertEquals(listOf(Insulina.HUMALOG_JUNIOR), repo.insulinas.first().map { it.nombre })
     }
@@ -194,13 +173,5 @@ class PinchazoRepositoryTest {
         runCatching { repo.restaurarCopia(malo) }.also { assertTrue(it.isFailure) }
         assertEquals(1, repo.pinchazos.first().size)
         assertEquals(1, repo.insulinas.first().size)
-    }
-
-    @Test
-    fun importarDaDeAltaLasInsulinasQueNoExisten() = runTest {
-        val csv = "fecha;hora;insulina;dosis\n2026-10-28;09:00;Tresiba;24\n2026-10-28;13:00;Humalog Junior;5\n"
-        assertEquals(ResultadoImportacion(2, 0, 0), repo.importarCsv(csv))
-        val tresiba = repo.insulinas.first().single { it.nombre == "Tresiba" }
-        assertEquals(24.0, tresiba.maximo, 0.0)
     }
 }

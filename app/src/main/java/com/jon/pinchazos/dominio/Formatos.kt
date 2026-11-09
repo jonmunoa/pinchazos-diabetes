@@ -11,16 +11,10 @@ import java.util.Locale
 
 /** Textos con el formato del idioma en uso: coma o punto decimal, "hace 2 h 15 min", "Lunes, 26 de octubre"… */
 object Formatos {
-    /** Para lo que no cambia con el idioma: el CSV siempre lleva coma decimal. */
-    val ES: Locale = Locale.forLanguageTag("es-ES")
-
     private fun formato(patron: String): DateTimeFormatter = DateTimeFormatter.ofPattern(patron, T.locale)
 
     /** 4.5 → "4,5" (o "4.5" en inglés); 4.0 → "4" */
     fun numero(valor: Double): String = DecimalFormat("0.#", DecimalFormatSymbols(T.locale)).format(valor)
-
-    /** Como [numero], pero siempre con coma: lo que se escribe en el CSV, que se lee igual en cualquier idioma. */
-    fun numeroCsv(valor: Double): String = DecimalFormat("0.#", DecimalFormatSymbols(ES)).format(valor)
 
     fun unidades(valor: Double): String = "${numero(valor)} ${T.unidadAbreviada}"
 

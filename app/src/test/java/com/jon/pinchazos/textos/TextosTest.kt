@@ -113,15 +113,6 @@ class TextosTest {
     }
 
     @Test
-    fun elCsvLlevaSiempreComaDecimalAunqueLaAppEsteEnInglesOAlemanOFrances() {
-        listOf(En, De, Fr, Es).forEach {
-            Idiomas.actual = it
-            assertEquals("4,5", Formatos.numeroCsv(4.5))
-            assertEquals("2", Formatos.numeroCsv(2.0))
-        }
-    }
-
-    @Test
     fun noQuedaNingunTextoVacio() {
         val vacios = Idiomas.todos.flatMap { idioma ->
             traducibles.filter { it.parameterCount == 0 && it.returnType == String::class.java }

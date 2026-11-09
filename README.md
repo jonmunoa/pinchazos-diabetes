@@ -13,10 +13,10 @@ Todo en local en el móvil, sin cuentas, sin anuncios y sin permiso de Internet.
     de hoy, si aún no, no cuentan como olvidos).
   - Total por día en barras, lo que se pone de media en cada momento del día y gráfico día a día.
   - Historial por días para corregir o borrar, y **compartir un resumen en texto** con el médico.
-- **Ajustes**: insulinas (tipo, paso de la pluma, dosis máxima; archivar o borrar), copia de seguridad, CSV, idioma,
+- **Ajustes**: insulinas (tipo, paso de la pluma, dosis máxima; archivar o borrar), copia de seguridad, idioma,
   guía y política de privacidad.
 - **Datos**: copia de seguridad completa en un archivo JSON (insulinas con su configuración y todos los pinchazos;
-  al restaurar solo se añade lo que falta), CSV para Excel, y copia automática de Android (Auto Backup).
+  al restaurar solo se añade lo que falta), y copia automática de Android (Auto Backup).
 - **Idiomas**: español, inglés, catalán, euskera, gallego, francés, alemán, italiano y portugués (el del móvil, o el que se
   elija en Ajustes). Los textos están en `textos/` y un test comprueba que ningún idioma se deja nada sin traducir.
 

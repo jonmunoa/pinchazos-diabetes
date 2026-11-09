@@ -5,8 +5,6 @@ import java.time.Instant
 import java.time.ZoneId
 import com.jon.pinchazos.textos.T
 
-data class ResultadoImportacion(val importados: Int, val duplicados: Int, val lineasConError: Int)
-
 /** Lo que ha traído restaurar una copia de seguridad. */
 data class ResultadoRestauracion(val insulinas: Int, val pinchazos: Int, val duplicados: Int)
 
@@ -71,37 +69,6 @@ class PinchazoRepository(
     suspend fun borrarInsulina(insulina: Insulina) = enTransaccion {
         dao.borrarDeInsulina(insulina.nombre)
         insulinaDao.borrar(insulina)
-    }
-
-    suspend fun exportarCsv(): String = CsvPinchazos.escribir(dao.todos(), zona())
-
-    /**
-     * Añade los pinchazos del CSV que no estén ya guardados (mismo minuto, insulina y dosis),
-     * así importar dos veces la misma copia no duplica nada. Las insulinas que no existan se dan
-     * de alta, de media en media unidad.
-     */
-    suspend fun importarCsv(texto: String): ResultadoImportacion {
-        val lectura = CsvPinchazos.leer(texto, zona())
-        val existentes = dao.todos().mapTo(mutableSetOf()) { clave(it) }
-        val nuevos = lectura.pinchazos.filter { existentes.add(clave(it)) }
-        if (nuevos.isNotEmpty()) {
-            enTransaccion {
-                val conocidas = insulinaDao.todas().mapTo(mutableSetOf()) { it.nombre }
-                nuevos.groupBy { it.insulina }
-                    .filterKeys { it !in conocidas }
-                    .forEach { (nombre, lista) ->
-                        insulinaDao.insertar(
-                            Insulina(nombre = nombre, maximo = maxOf(12.0, lista.maxOf { it.dosis }), tipo = TipoInsulina.deNombre(nombre)),
-                        )
-                    }
-                dao.insertarTodos(nuevos)
-            }
-        }
-        return ResultadoImportacion(
-            importados = nuevos.size,
-            duplicados = lectura.pinchazos.size - nuevos.size,
-            lineasConError = lectura.lineasConError,
-        )
     }
 
     /** Todo lo guardado (insulinas y pinchazos) en un archivo JSON. */

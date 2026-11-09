@@ -95,14 +95,6 @@ fun PinchazosRaiz() {
         }.getOrNull()
     }
 
-    val importar = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            val texto = leer(uri)
-            if (texto == null) informesVm.avisar(T.noSePudoLeerArchivo) else informesVm.importarCsv(texto)
-        }
-    }
-
     val restaurar = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
@@ -249,18 +241,6 @@ fun PinchazosRaiz() {
                             }
                         },
                         onRestaurarCopia = { restaurar.launch(CopiaSeguridad.TIPOS_IMPORTABLES) },
-                        onExportar = {
-                            scope.launch {
-                                val csv = informesVm.exportarCsv()
-                                runCatching {
-                                    CompartirArchivo.compartir(
-                                        contexto, "pinchazos-${LocalDate.now()}.csv", "text/csv",
-                                        csv, T.asuntoExportar, T.tituloExportar,
-                                    )
-                                }.onFailure { informesVm.avisar(T.noSePudoExportar) }
-                            }
-                        },
-                        onImportar = { importar.launch(CompartirArchivo.TIPOS_CSV) },
                         onIdioma = { codigo ->
                             IdiomaGuardado.guardar(contexto, codigo)
                             // Se recrea la pantalla para que todo se pinte en el idioma nuevo.

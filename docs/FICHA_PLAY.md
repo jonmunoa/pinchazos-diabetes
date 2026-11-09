@@ -28,7 +28,7 @@ declarado eres tú, y Play puede cambiar las preguntas.
 >
 > TUS DATOS SON TUYOS
 > • Sin cuentas ni registros, sin anuncios y sin permiso de Internet. Todo se guarda en tu móvil.
-> • Guarda una copia de seguridad en un archivo y recupérala si cambias de móvil. Saca un CSV para Excel.
+> • Guarda una copia de seguridad en un archivo y recupérala si cambias de móvil.
 >
 > GRATIS, SIEMPRE
 > Sin compras ni suscripciones.
@@ -66,7 +66,7 @@ declarado eres tú, y Play puede cambiar las preguntas.
 >
 > YOUR DATA IS YOURS
 > • No accounts, no ads and no Internet permission. Everything stays on your phone.
-> • Save a backup to a file and restore it if you change phones. Export a CSV for Excel.
+> • Save a backup to a file and restore it if you change phones.
 >
 > FREE, ALWAYS
 > No purchases or subscriptions.

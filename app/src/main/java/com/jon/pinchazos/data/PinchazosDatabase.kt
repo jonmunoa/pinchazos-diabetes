@@ -17,7 +17,7 @@ abstract class PinchazosDatabase : RoomDatabase() {
 
         /**
          * 1 → 2: lista de insulinas. Entra Humalog Junior (la única que había, con id 1) y, por si
-         * se importó algún CSV con otras, también las que ya tengan pinchazos.
+         * hubiera otras, también las que ya tengan pinchazos.
          */
         val CON_INSULINAS = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {

@@ -122,9 +122,7 @@ open class Textos(val codigo: String, val nombre: String, val locale: Locale) {
     open val insulinasAyuda = "Las que te pinchas: si la pluma marca medias unidades y la dosis máxima de cada una."
     open fun insulinaHasta(tipo: String, tope: String, pasos: String) = "$tipo · Hasta $tope · $pasos"
     open val datos = "Datos"
-    open val datosAyuda = "Todo se guarda solo en este móvil. Guarda una copia en un archivo para no perder nada si cambias de móvil, o saca un CSV para verlo en Excel."
-    open val exportarCsv = "Exportar pinchazos (CSV)"
-    open val importarCsv = "Importar pinchazos (CSV)"
+    open val datosAyuda = "Todo se guarda solo en este móvil. Guarda una copia en un archivo para no perder nada si cambias de móvil."
     open fun version(version: String) = "Pinchazos $version"
 
     // --- Informes ---
@@ -185,14 +183,7 @@ open class Textos(val codigo: String, val nombre: String, val locale: Locale) {
     open val pinchazoActualizado = "Pinchazo actualizado"
     open val noSePudoLeerArchivo = "No se pudo leer el archivo"
     open val noSePudoExportar = "No se pudo exportar"
-    open fun noSePudoImportar(motivo: String) = "No se pudo importar: $motivo"
-    open fun importados(n: Int) = if (n == 1) "Importado 1 pinchazo" else "Importados $n pinchazos"
     open fun yaEstaban(n: Int) = "$n ya estaban"
-    open fun conErrores(n: Int) = "$n con errores"
-    open val archivoVacio = "El archivo está vacío"
-    open val faltanColumnas = "El archivo no tiene las columnas fecha, hora y dosis"
-    open val asuntoExportar = "Pinchazos de insulina"
-    open val tituloExportar = "Exportar CSV"
 
     // --- Copia de seguridad ---
     open val guardarCopia = "Guardar copia de seguridad"

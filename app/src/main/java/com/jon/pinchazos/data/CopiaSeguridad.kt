@@ -8,9 +8,8 @@ import java.time.Instant
 
 /**
  * La copia de seguridad completa: las insulinas (con su tipo, su paso y su dosis máxima) y todos los
- * pinchazos, en un archivo JSON. No es un CSV porque son dos tablas relacionadas entre sí, y porque el
- * CSV no guarda cómo está configurada cada insulina. Al leer se valida todo antes de tocar la base de
- * datos: un dato imposible (una dosis de 9999 u) estropearía los informes después.
+ * pinchazos, en un archivo JSON (son dos tablas relacionadas entre sí). Al leer se valida todo antes de
+ * tocar la base de datos: un dato imposible (una dosis de 9999 u) estropearía los informes después.
  */
 object CopiaSeguridad {
     const val VERSION = 1
@@ -21,7 +20,7 @@ object CopiaSeguridad {
 
     private const val APP = "pinchazos"
 
-    /** Más que esto en un pinchazo es un error del archivo (igual que en el CSV). */
+    /** Más que esto en un pinchazo es un error del archivo. */
     private const val MAX_DOSIS = 100.0
 
     /** Margen de fechas razonable (de 1970 al año 4000): evita fechas que desborden al calcular. */
