@@ -5,6 +5,7 @@ import { Demo, DEMO_DURATION } from "./scenes/Demo";
 import { Medico } from "./scenes/Medico";
 import { Datos } from "./scenes/Datos";
 import { Cierre } from "./scenes/Cierre";
+import { Historia } from "./scenes/Historia";
 import { FPS, H, W } from "./theme";
 
 export const RemotionRoot: React.FC = () => {
@@ -13,6 +14,7 @@ export const RemotionRoot: React.FC = () => {
     <>
       <Composition id="Presentacion" component={Presentacion} durationInFrames={PRESENTACION_DURATION} {...common} />
       <Composition id="PresentacionVertical" component={Presentacion} durationInFrames={PRESENTACION_DURATION} fps={FPS} width={1080} height={1920} />
+      <Composition id="Historia" component={Historia} durationInFrames={1} fps={FPS} width={1080} height={1920} />
       <Composition id="Portada" component={Hook} durationInFrames={105} {...common} />
       <Composition id="App" component={Demo} durationInFrames={DEMO_DURATION} {...common} />
       <Composition id="Medico" component={Medico} durationInFrames={160} {...common} />
