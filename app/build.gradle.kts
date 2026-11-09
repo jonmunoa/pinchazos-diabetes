@@ -15,12 +15,12 @@ android {
         applicationId = "com.jon.pinchazos"
         minSdk = 26
         targetSdk = 37
-        // La versión es el número de commits: cada APK hecho tras un commit nuevo es una
-        // actualización para Android y se instala encima sin perder datos.
+        // versionCode es el número de commits: cada build tras un commit nuevo es una actualización
+        // (Play exige que suba siempre). versionName es lo que ve la gente: se cambia a mano al publicar.
         val commits = providers.exec { commandLine("git", "rev-list", "--count", "HEAD") }
             .standardOutput.asText.get().trim().toInt()
         versionCode = commits
-        versionName = "2.$commits"
+        versionName = "1.0"
     }
 
     // Clave de subida a la Play Store, solo si existe keystore.properties (no se sube a git):

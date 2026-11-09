@@ -52,8 +52,7 @@ keyPassword=…
 Sale en `app/build/outputs/bundle/release/app-release.aab`. Con `-Pplaystore` va firmado con la clave de subida; sin
 `keystore.properties` se firma con la de debug y Play lo rechaza.
 
-El código de versión es el número de commits: cada subida a Play necesita un commit nuevo. El nombre (2.x) también
-sale del número de commits (`versionName` en `app/build.gradle.kts`).
+El código de versión es el número de commits: cada subida a Play necesita un commit nuevo. El nombre que ve la gente (1.0, 1.1…) se cambia a mano en `versionName` de `app/build.gradle.kts`.
 
 ## 5. Ficha y formularios (tú, con los textos preparados)
 
