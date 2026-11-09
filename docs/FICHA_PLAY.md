@@ -9,7 +9,7 @@ declarado eres tú, y Play puede cambiar las preguntas.
 
 **Descripción breve** (máx. 80):
 
-> Apunta cada pinchazo de insulina en dos toques. Sin cuentas, gratis.
+> Apunta cada pinchazo de insulina en dos toques. Rápida, lenta y gratis.
 
 **Descripción completa:**
 
@@ -47,7 +47,7 @@ declarado eres tú, y Play puede cambiar las preguntas.
 
 **Short description** (max 80):
 
-> Log every insulin injection in two taps. No accounts, free.
+> Log every insulin injection in two taps. Rapid, basal and free.
 
 **Full description:**
 
