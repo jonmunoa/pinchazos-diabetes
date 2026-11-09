@@ -1,4 +1,4 @@
-import { Easing } from "remotion";
+import { Easing, useVideoConfig } from "remotion";
 import { loadFont } from "@remotion/google-fonts/Manrope";
 
 export const { fontFamily } = loadFont("normal", {
@@ -31,3 +31,9 @@ export const EASE_IN_OUT = Easing.bezier(0.77, 0, 0.175, 1);
 export const SPRING = Easing.spring({ damping: 200 });
 
 export const sec = (s: number) => Math.round(s * FPS);
+
+/** Vertical (TikTok, 1080×1920) o apaisado (1920×1080). */
+export const useIsVertical = () => {
+  const { width, height } = useVideoConfig();
+  return height > width;
+};

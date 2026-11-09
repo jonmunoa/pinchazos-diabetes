@@ -1,10 +1,12 @@
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { Backdrop } from "../ui/Backdrop";
 import { Reveal } from "../ui/Reveal";
-import { C, EASE_OUT, fontFamily } from "../theme";
+import { C, EASE_OUT, fontFamily, useIsVertical } from "../theme";
 
 export const Hook: React.FC = () => {
   const frame = useCurrentFrame();
+  const v = useIsVertical();
+  const fs = v ? 118 : 150;
   const icon = interpolate(frame, [0, 26], [0, 1], { extrapolateRight: "clamp", easing: EASE_OUT });
   const swoosh = interpolate(frame, [46, 74], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: EASE_OUT });
   return (
@@ -28,14 +30,14 @@ export const Hook: React.FC = () => {
             <Img src={staticFile("icono.png")} style={{ width: "100%", height: "100%" }} />
           </div>
           <Reveal at={12} y={44}>
-            <div style={{ fontSize: 150, fontWeight: 800, color: C.ink, letterSpacing: "-0.04em", lineHeight: 1.0 }}>
+            <div style={{ fontSize: fs, fontWeight: 800, color: C.ink, letterSpacing: "-0.04em", lineHeight: 1.0 }}>
               Cada pinchazo,
             </div>
           </Reveal>
           <Reveal at={22} y={44}>
             <div
               style={{
-                fontSize: 150,
+                fontSize: fs,
                 fontWeight: 800,
                 color: C.burgundy,
                 letterSpacing: "-0.04em",
@@ -66,7 +68,7 @@ export const Hook: React.FC = () => {
             </div>
           </Reveal>
           <Reveal at={58} y={24} style={{ marginTop: 64 }}>
-            <div style={{ fontSize: 46, fontWeight: 600, color: C.inkSoft, letterSpacing: "-0.01em" }}>
+            <div style={{ fontSize: v ? 48 : 46, fontWeight: 600, color: C.inkSoft, letterSpacing: "-0.01em" }}>
               Tu diario de insulina
             </div>
           </Reveal>

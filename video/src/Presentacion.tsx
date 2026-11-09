@@ -3,11 +3,9 @@ import { Audio } from "@remotion/media";
 import { whoosh } from "@remotion/sfx";
 import { TransitionSeries, linearTiming } from "@remotion/transitions";
 import { fade } from "@remotion/transitions/fade";
-import { slide } from "@remotion/transitions/slide";
 import { Hook } from "./scenes/Hook";
 import { Demo, DEMO_DURATION } from "./scenes/Demo";
 import { Medico } from "./scenes/Medico";
-import { Idiomas } from "./scenes/Idiomas";
 import { Datos } from "./scenes/Datos";
 import { Cierre } from "./scenes/Cierre";
 import { EASE_IN_OUT } from "./theme";
@@ -17,17 +15,16 @@ const timing = linearTiming({ durationInFrames: T, easing: EASE_IN_OUT });
 
 const HOOK = 105;
 const MEDICO = 160;
-const IDIOMAS = 170;
 const DATOS = 110;
-const CIERRE = 170;
+const CIERRE = 200;
 
-export const PRESENTACION_DURATION = HOOK + DEMO_DURATION + MEDICO + IDIOMAS + DATOS + CIERRE - 5 * T;
+export const PRESENTACION_DURATION = HOOK + DEMO_DURATION + MEDICO + DATOS + CIERRE - 4 * T;
 
 // Inicio de cada escena (donde empieza cada transición), para el "whoosh".
 const WHOOSH_AT = (() => {
   const a: number[] = [];
   let end = HOOK;
-  for (const d of [DEMO_DURATION, MEDICO, IDIOMAS, DATOS]) {
+  for (const d of [DEMO_DURATION, MEDICO, DATOS]) {
     a.push(end - T);
     end = end - T + d;
   }
@@ -48,10 +45,6 @@ export const Presentacion: React.FC = () => (
       <TransitionSeries.Transition presentation={fade()} timing={timing} />
       <TransitionSeries.Sequence name="Médico" durationInFrames={MEDICO}>
         <Medico />
-      </TransitionSeries.Sequence>
-      <TransitionSeries.Transition presentation={slide({ direction: "from-right" })} timing={timing} />
-      <TransitionSeries.Sequence name="Idiomas" durationInFrames={IDIOMAS}>
-        <Idiomas />
       </TransitionSeries.Sequence>
       <TransitionSeries.Transition presentation={fade()} timing={timing} />
       <TransitionSeries.Sequence name="Datos" durationInFrames={DATOS}>

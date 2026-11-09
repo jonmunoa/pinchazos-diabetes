@@ -5,12 +5,10 @@ import { Backdrop } from "../ui/Backdrop";
 import { Phone } from "../ui/Phone";
 import { Reveal } from "../ui/Reveal";
 import { Tap } from "../ui/Tap";
-import { C, EASE_IN_OUT, EASE_OUT, fontFamily } from "../theme";
+import { C, EASE_IN_OUT, EASE_OUT, fontFamily, useIsVertical } from "../theme";
 
 export const DEMO_DURATION = 606;
 
-const PHONE_W = 400;
-const SCALE = PHONE_W / 1080;
 const A_FROM = 10;
 const A_LEN = 235;
 const B_FROM = 245;
@@ -215,6 +213,9 @@ const BarsCard: React.FC<{ at: number; out: number }> = ({ at, out }) => {
 
 export const Demo: React.FC = () => {
   const frame = useCurrentFrame();
+  const v = useIsVertical();
+  const phoneW = v ? 360 : 400;
+  const scale = phoneW / 1080;
   const phoneIn = interpolate(frame, [0, 30], [0, 1], { ...clamp, easing: EASE_OUT });
   const float = Math.sin(frame / 38) * 6;
   const bIn = interpolate(frame, [B_FROM, B_FROM + 8], [0, 1], clamp);
@@ -232,56 +233,111 @@ export const Demo: React.FC = () => {
     [660, 558, B_FROM + 88],
   ];
   const taps = [...tapsA, ...tapsB];
+  const phoneH = (phoneW * 2400) / 1080 + 2 * Math.round(phoneW * 0.036);
+  const phoneW2 = phoneW + 2 * Math.round(phoneW * 0.036);
+
+  const cards = (
+    <>
+      <AverageCard at={300} out={386} swap={B_FROM + 88} />
+      <BasalCard at={398} out={486} />
+      <BarsCard at={498} out={head2Out - 6} />
+    </>
+  );
+
   return (
     <AbsoluteFill style={{ fontFamily }}>
       <Backdrop shift={120} />
 
       {/* Texto */}
-      <div style={{ position: "absolute", left: 150, top: 0, width: 820, height: 1080 }}>
+      <div style={{ position: "absolute", left: v ? 80 : 150, top: 0, width: v ? 920 : 820, height: v ? 1920 : 1080 }}>
         {/* Parte 1: registrar */}
-        <div style={{ position: "absolute", left: 0, right: 0, top: 190 }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: v ? 120 : 190 }}>
           <Reveal at={6} out={head1Out} y={40}>
-            <div style={{ fontSize: 104, fontWeight: 800, color: C.ink, letterSpacing: "-0.04em", lineHeight: 1.02 }}>
+            <div style={{ fontSize: v ? 92 : 104, fontWeight: 800, color: C.ink, letterSpacing: "-0.04em", lineHeight: 1.02, textAlign: v ? "center" : "left" }}>
               Abres, eliges
               <br />
               la dosis y <span style={{ color: C.burgundy }}>listo.</span>
             </div>
           </Reveal>
-          <Reveal at={0} out={head1Out - 4} y={0} dur={1}>
-            <div style={{ marginTop: 74, display: "flex", flexDirection: "column", gap: 34 }}>
-              <Step n={1} text="Elige la insulina" at={34} end={128} />
-              <Step n={2} text="Marca la dosis" at={128} end={186} />
-              <Step n={3} text="Registra el pinchazo" at={186} end={232} />
-            </div>
-          </Reveal>
+          {!v && (
+            <Reveal at={0} out={head1Out - 4} y={0} dur={1}>
+              <div style={{ marginTop: 74, display: "flex", flexDirection: "column", gap: 34 }}>
+                <Step n={1} text="Elige la insulina" at={34} end={128} />
+                <Step n={2} text="Marca la dosis" at={128} end={186} />
+                <Step n={3} text="Registra el pinchazo" at={186} end={232} />
+              </div>
+            </Reveal>
+          )}
         </div>
 
         {/* Parte 2: informes */}
-        <Reveal at={head2At} out={head2Out} y={40} style={{ position: "absolute", left: 0, right: 0, top: 120 }}>
-          <div style={{ fontSize: 88, fontWeight: 800, color: C.ink, letterSpacing: "-0.04em", lineHeight: 1.04 }}>
+        <Reveal
+          at={head2At}
+          out={head2Out}
+          y={40}
+          style={{ position: "absolute", left: 0, right: 0, top: v ? 120 : 120 }}
+        >
+          <div style={{ fontSize: v ? 84 : 88, fontWeight: 800, color: C.ink, letterSpacing: "-0.04em", lineHeight: 1.04, textAlign: v ? "center" : "left" }}>
             Y ves lo que
             <br />
             te pones <span style={{ color: C.burgundy }}>de verdad.</span>
           </div>
         </Reveal>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 410 }}>
-          <AverageCard at={300} out={386} swap={B_FROM + 88} />
-          <BasalCard at={398} out={486} />
-          <BarsCard at={498} out={head2Out - 6} />
-        </div>
+        {!v && <div style={{ position: "absolute", left: 0, right: 0, top: 410 }}>{cards}</div>}
       </div>
+
+      {/* Vertical: los pasos, de uno en uno, y las tarjetas bajo el móvil */}
+      {v && (
+        <>
+          <div style={{ position: "absolute", left: 60, width: 960, top: 1250 }}>
+            <Reveal at={0} out={head1Out - 4} y={0} dur={1}>
+              <div style={{ position: "relative", height: 90 }}>
+                {[
+                  { n: 1, t: "Elige la insulina", a: 34, e: 128 },
+                  { n: 2, t: "Marca la dosis", a: 128, e: 186 },
+                  { n: 3, t: "Registra el pinchazo", a: 186, e: 232 },
+                ].map((st) => {
+                  const o = interpolate(frame, [st.a, st.a + 12, st.e - 8, st.e], [0, 1, 1, 0], clamp);
+                  return (
+                    <div
+                      key={st.n}
+                      style={{
+                        position: "absolute",
+                        inset: 0,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: 24,
+                        opacity: o,
+                        translate: `0px ${(1 - o) * 24}px`,
+                        filter: `blur(${(1 - o) * 6}px)`,
+                      }}
+                    >
+                      <div style={{ width: 72, height: 72, borderRadius: 36, background: C.burgundy, color: C.white, display: "grid", placeItems: "center", fontSize: 38, fontWeight: 800, boxShadow: "0 12px 24px -8px rgba(138,40,70,0.55)" }}>
+                        {st.n}
+                      </div>
+                      <div style={{ fontSize: 58, fontWeight: 700, color: C.ink, letterSpacing: "-0.02em" }}>{st.t}</div>
+                    </div>
+                  );
+                })}
+              </div>
+            </Reveal>
+          </div>
+          <div style={{ position: "absolute", left: (1080 - 900 * 0.8) / 2, top: 1235, width: 900, scale: "0.8", transformOrigin: "top left" }}>{cards}</div>
+        </>
+      )}
 
       {/* Móvil */}
       <div
         style={{
           position: "absolute",
-          left: 1450 - (PHONE_W + 28) / 2,
-          top: 540 - ((PHONE_W * 2400) / 1080 + 28) / 2 + (1 - phoneIn) * 150 + float,
+          left: (v ? 540 : 1450) - phoneW2 / 2,
+          top: (v ? 395 + phoneH / 2 : 540) - phoneH / 2 + (1 - phoneIn) * 150 + float,
           opacity: phoneIn,
           filter: `blur(${(1 - phoneIn) * 8}px)`,
         }}
       >
-        <Phone width={PHONE_W}>
+        <Phone width={phoneW}>
           <Sequence from={A_FROM} durationInFrames={A_LEN + 12} layout="none">
             <Video
               src={staticFile("clips/a.mp4")}
@@ -301,7 +357,7 @@ export const Demo: React.FC = () => {
             </Sequence>
           </div>
           {taps.map(([x, y, at], i) => (
-            <Tap key={i} x={x} y={y} at={at} scale={SCALE} />
+            <Tap key={i} x={x} y={y} at={at} scale={scale} />
           ))}
         </Phone>
       </div>

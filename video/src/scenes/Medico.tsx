@@ -1,7 +1,7 @@
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { Backdrop } from "../ui/Backdrop";
 import { Reveal } from "../ui/Reveal";
-import { C, EASE_OUT, fontFamily } from "../theme";
+import { C, EASE_OUT, fontFamily, useIsVertical } from "../theme";
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
@@ -17,13 +17,14 @@ const LINES: { t: string; bold?: boolean; dim?: boolean; gap?: boolean }[] = [
 
 export const Medico: React.FC = () => {
   const frame = useCurrentFrame();
+  const v = useIsVertical();
   const card = interpolate(frame, [4, 30], [0, 1], { ...clamp, easing: EASE_OUT });
   const send = interpolate(frame, [104, 114, 126], [0, 1, 0], clamp);
   const sent = interpolate(frame, [118, 134], [0, 1], { ...clamp, easing: EASE_OUT });
   return (
     <AbsoluteFill style={{ fontFamily }}>
       <Backdrop shift={400} />
-      <div style={{ position: "absolute", left: 150, top: 250, width: 760 }}>
+      <div style={{ position: "absolute", left: v ? 80 : 150, top: v ? 150 : 250, width: v ? 920 : 760, textAlign: v ? "center" : "left" }}>
         <Reveal at={4} y={40}>
           <div style={{ fontSize: 100, fontWeight: 800, color: C.ink, letterSpacing: "-0.04em", lineHeight: 1.1 }}>
             Un resumen,
@@ -43,9 +44,9 @@ export const Medico: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          left: 1000,
-          top: 190,
-          width: 780,
+          left: v ? 70 : 1000,
+          top: v ? 760 : 190,
+          width: v ? 940 : 780,
           opacity: card,
           translate: `0px ${(1 - card) * 70}px`,
           scale: String(0.96 + card * 0.04),

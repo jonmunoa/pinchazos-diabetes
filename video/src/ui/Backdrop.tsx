@@ -1,11 +1,19 @@
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { C } from "../theme";
 
 /** Fondo del vídeo: el cielo de la cabecera de Play, con luz que se mueve despacio. */
 export const Backdrop: React.FC<{ dark?: boolean; shift?: number }> = ({ dark = false, shift = 0 }) => {
   const frame = useCurrentFrame() + shift;
   const t = frame / 90;
-  const blob = (cx: number, cy: number, r: number, color: string, ph: number) => (
+  const { width, height } = useVideoConfig();
+  const kx = width / 1920;
+  const ky = height / 1080;
+  const kr = Math.max(kx, ky);
+  const blob = (cx0: number, cy0: number, r0: number, color: string, ph: number) => {
+    const cx = cx0 * kx;
+    const cy = cy0 * ky;
+    const r = r0 * kr;
+    return (
     <div
       style={{
         position: "absolute",
@@ -18,7 +26,8 @@ export const Backdrop: React.FC<{ dark?: boolean; shift?: number }> = ({ dark = 
         filter: "blur(10px)",
       }}
     />
-  );
+    );
+  };
   return (
     <AbsoluteFill
       style={{
