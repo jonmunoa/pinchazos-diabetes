@@ -12,7 +12,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.jon.pinchazos"
+        applicationId = "com.jonlabs.pinchazos"
         minSdk = 26
         targetSdk = 37
         // versionCode es el número de commits: cada build tras un commit nuevo es una actualización
