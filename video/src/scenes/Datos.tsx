@@ -2,12 +2,14 @@ import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { Backdrop } from "../ui/Backdrop";
 import { Reveal } from "../ui/Reveal";
 import { C, EASE_OUT, fontFamily, useIsVertical } from "../theme";
+import { useT } from "../i18n";
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 export const Datos: React.FC = () => {
   const frame = useCurrentFrame();
   const v = useIsVertical();
+  const t = useT();
   const pop = interpolate(frame, [0, 24], [0, 1], { ...clamp, easing: EASE_OUT });
   const draw = interpolate(frame, [16, 46], [0, 1], { ...clamp, easing: EASE_OUT });
   const tick = interpolate(frame, [40, 62], [0, 1], { ...clamp, easing: EASE_OUT });
@@ -44,12 +46,12 @@ export const Datos: React.FC = () => {
           </svg>
           <Reveal at={14} y={44}>
             <div style={{ fontSize: v ? 150 : 138, fontWeight: 800, color: C.white, letterSpacing: "-0.045em", lineHeight: 1.0 }}>
-              {v ? <>Tus datos<br />son tuyos.</> : "Tus datos son tuyos."}
+              {v ? <>{t.dataTv1}<br />{t.dataTv2}</> : t.dataT}
             </div>
           </Reveal>
           <Reveal at={30} y={28} style={{ marginTop: 40 }}>
             <div style={{ fontSize: v ? 52 : 50, fontWeight: 600, color: "rgba(255,255,255,0.78)", letterSpacing: "-0.01em", maxWidth: v ? 880 : 1500, margin: "0 auto", lineHeight: 1.3 }}>
-              Se guardan en tu móvil. Y una copia de seguridad, cuando quieras.
+              {t.dataSub}
             </div>
           </Reveal>
         </div>

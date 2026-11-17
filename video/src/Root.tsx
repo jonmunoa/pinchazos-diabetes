@@ -14,6 +14,8 @@ export const RemotionRoot: React.FC = () => {
     <>
       <Composition id="Presentacion" component={Presentacion} durationInFrames={PRESENTACION_DURATION} {...common} />
       <Composition id="PresentacionVertical" component={Presentacion} durationInFrames={PRESENTACION_DURATION} fps={FPS} width={1080} height={1920} />
+      <Composition id="PresentacionEn" component={Presentacion} durationInFrames={PRESENTACION_DURATION} {...common} defaultProps={{ lang: "en" as const }} />
+      <Composition id="PresentacionVerticalEn" component={Presentacion} durationInFrames={PRESENTACION_DURATION} fps={FPS} width={1080} height={1920} defaultProps={{ lang: "en" as const }} />
       <Composition id="Historia" component={Historia} durationInFrames={1} fps={FPS} width={1080} height={1920} />
       <Composition id="Portada" component={Hook} durationInFrames={105} {...common} />
       <Composition id="App" component={Demo} durationInFrames={DEMO_DURATION} {...common} />

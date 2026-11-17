@@ -2,6 +2,7 @@ import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { Backdrop } from "../ui/Backdrop";
 import { Reveal } from "../ui/Reveal";
 import { C, EASE_OUT, fontFamily, useIsVertical } from "../theme";
+import { useT } from "../i18n";
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
@@ -18,6 +19,7 @@ const LINES: { t: string; bold?: boolean; dim?: boolean; gap?: boolean }[] = [
 export const Medico: React.FC = () => {
   const frame = useCurrentFrame();
   const v = useIsVertical();
+  const t = useT();
   const card = interpolate(frame, [4, 30], [0, 1], { ...clamp, easing: EASE_OUT });
   const send = interpolate(frame, [104, 114, 126], [0, 1, 0], clamp);
   const sent = interpolate(frame, [118, 134], [0, 1], { ...clamp, easing: EASE_OUT });
@@ -27,16 +29,16 @@ export const Medico: React.FC = () => {
       <div style={{ position: "absolute", left: v ? 80 : 150, top: v ? 150 : 250, width: v ? 920 : 760, textAlign: v ? "center" : "left" }}>
         <Reveal at={4} y={40}>
           <div style={{ fontSize: 100, fontWeight: 800, color: C.ink, letterSpacing: "-0.04em", lineHeight: 1.1 }}>
-            Un resumen,
+            {t.medT1}
             <br />
-            listo para
+            {t.medT2}
             <br />
-            <span style={{ color: C.burgundy }}>tu médico.</span>
+            <span style={{ color: C.burgundy }}>{t.medT3}</span>
           </div>
         </Reveal>
         <Reveal at={22} y={24} style={{ marginTop: 44 }}>
           <div style={{ fontSize: 44, fontWeight: 600, color: C.inkSoft, letterSpacing: "-0.01em", lineHeight: 1.3 }}>
-            Un toque en Compartir y se lo mandas por mensaje o por correo.
+            {t.medSub}
           </div>
         </Reveal>
       </div>
@@ -58,7 +60,7 @@ export const Medico: React.FC = () => {
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 30 }}>
-          <div style={{ fontSize: 38, fontWeight: 800, color: C.ink, letterSpacing: "-0.02em" }}>Compartir resumen</div>
+          <div style={{ fontSize: 38, fontWeight: 800, color: C.ink, letterSpacing: "-0.02em" }}>{t.share}</div>
           <div
             style={{
               fontSize: 30,
@@ -72,11 +74,11 @@ export const Medico: React.FC = () => {
               boxShadow: "0 12px 24px -10px rgba(138,40,70,0.6)",
             }}
           >
-            {sent > 0.5 ? "Enviado ✓" : "Enviar"}
+            {sent > 0.5 ? t.sent : t.send}
           </div>
         </div>
         <div style={{ borderTop: "2px solid rgba(18,28,52,0.08)", paddingTop: 30 }}>
-          {LINES.map((l, i) => (
+          {LINES.map((l, i) => ({ ...l, t: t.summary[i] })).map((l, i) => (
             <Reveal key={i} at={30 + i * 11} dur={18} y={16} style={{ marginTop: l.gap ? 30 : 14 }}>
               <div
                 style={{

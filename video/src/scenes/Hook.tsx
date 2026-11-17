@@ -2,10 +2,12 @@ import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from "rem
 import { Backdrop } from "../ui/Backdrop";
 import { Reveal } from "../ui/Reveal";
 import { C, EASE_OUT, fontFamily, useIsVertical } from "../theme";
+import { useT } from "../i18n";
 
 export const Hook: React.FC = () => {
   const frame = useCurrentFrame();
   const v = useIsVertical();
+  const t = useT();
   const fs = v ? 118 : 150;
   const icon = interpolate(frame, [0, 26], [0, 1], { extrapolateRight: "clamp", easing: EASE_OUT });
   const swoosh = interpolate(frame, [46, 74], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: EASE_OUT });
@@ -31,7 +33,7 @@ export const Hook: React.FC = () => {
           </div>
           <Reveal at={12} y={44}>
             <div style={{ fontSize: fs, fontWeight: 800, color: C.ink, letterSpacing: "-0.04em", lineHeight: 1.0 }}>
-              Cada pinchazo,
+              {t.hookL1}
             </div>
           </Reveal>
           <Reveal at={22} y={44}>
@@ -46,7 +48,7 @@ export const Hook: React.FC = () => {
                 display: "inline-block",
               }}
             >
-              en dos toques.
+              {t.hookL2}
               <svg
                 viewBox="0 0 900 40"
                 width="100%"
@@ -69,7 +71,7 @@ export const Hook: React.FC = () => {
           </Reveal>
           <Reveal at={58} y={24} style={{ marginTop: 64 }}>
             <div style={{ fontSize: v ? 48 : 46, fontWeight: 600, color: C.inkSoft, letterSpacing: "-0.01em" }}>
-              Tu diario de insulina
+              {t.hookSub}
             </div>
           </Reveal>
         </div>

@@ -2,12 +2,14 @@ import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from "rem
 import { Backdrop } from "../ui/Backdrop";
 import { Reveal } from "../ui/Reveal";
 import { C, EASE_OUT, fontFamily, useIsVertical } from "../theme";
+import { useT } from "../i18n";
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 export const Cierre: React.FC = () => {
   const frame = useCurrentFrame();
   const v = useIsVertical();
+  const t = useT();
   const icon = interpolate(frame, [0, 28], [0, 1], { ...clamp, easing: EASE_OUT });
   return (
     <AbsoluteFill style={{ fontFamily }}>
@@ -34,14 +36,14 @@ export const Cierre: React.FC = () => {
           </Reveal>
           <Reveal at={22} y={28} style={{ marginTop: 30 }}>
             <div style={{ fontSize: v ? 52 : 58, fontWeight: 700, color: C.burgundy, letterSpacing: "-0.02em" }}>
-              Cada pinchazo, en dos toques.
+              {t.hookL1} {t.hookL2}
             </div>
           </Reveal>
           <Reveal at={36} y={20} style={{ marginTop: 34 }}>
             <div style={{ display: "inline-flex", gap: 18 }}>
-              {["Gratis", "Para Android"].map((t) => (
+              {[t.free, t.forAndroid].map((chip) => (
                 <div
-                  key={t}
+                  key={chip}
                   style={{
                     fontSize: 36,
                     fontWeight: 700,
@@ -52,7 +54,7 @@ export const Cierre: React.FC = () => {
                     boxShadow: "0 10px 24px -12px rgba(16,60,100,0.35)",
                   }}
                 >
-                  {t}
+                  {chip}
                 </div>
               ))}
             </div>
@@ -75,7 +77,7 @@ export const Cierre: React.FC = () => {
               </svg>
               <div style={{ textAlign: "left", lineHeight: 1.05 }}>
                 <div style={{ fontSize: 26, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.8 }}>
-                  Disponible en
+                  {t.availableOn}
                 </div>
                 <div style={{ fontSize: 56, fontWeight: 800, letterSpacing: "-0.02em" }}>Google Play</div>
               </div>
@@ -85,7 +87,7 @@ export const Cierre: React.FC = () => {
       </AbsoluteFill>
       <Reveal at={64} y={10} style={{ position: "absolute", left: v ? 60 : 0, right: v ? 60 : 0, bottom: v ? 360 : 56, textAlign: "center" }}>
         <div style={{ fontSize: 27, fontWeight: 600, color: C.inkSoft, letterSpacing: "0.005em" }}>
-          Pinchazos solo anota lo que te pones: no calcula dosis ni sustituye a tu equipo médico.
+          {t.disclaimer}
         </div>
       </Reveal>
     </AbsoluteFill>

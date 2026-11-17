@@ -6,6 +6,7 @@ import { Phone } from "../ui/Phone";
 import { Reveal } from "../ui/Reveal";
 import { Tap } from "../ui/Tap";
 import { C, EASE_IN_OUT, EASE_OUT, fontFamily, useIsVertical } from "../theme";
+import { useLang, useT } from "../i18n";
 
 export const DEMO_DURATION = 606;
 
@@ -72,6 +73,8 @@ const Step: React.FC<{ n: number; text: string; at: number; end: number }> = ({ 
 
 const AverageCard: React.FC<{ at: number; out: number; swap: number }> = ({ at, out, swap }) => {
   const frame = useCurrentFrame();
+  const t = useT();
+  const f = (n: number, d = 1) => fmt(n, d).replace(",", t.decimal);
   const count = interpolate(frame, [at + 8, at + 38], [0, 31.7], { ...clamp, easing: EASE_OUT });
   const s = interpolate(frame, [swap, swap + 18], [0, 1], { ...clamp, easing: EASE_IN_OUT });
   const total = count + (37 - 31.7) * s;
@@ -83,10 +86,10 @@ const AverageCard: React.FC<{ at: number; out: number; swap: number }> = ({ at, 
     <Card at={at} out={out}>
       <div style={{ display: "flex", alignItems: "baseline", gap: 18 }}>
         <div style={{ fontSize: 132, fontWeight: 800, color: C.ink, letterSpacing: "-0.04em", fontVariantNumeric: "tabular-nums" }}>
-          {fmt(total, total > 36.9 ? 0 : 1)}
+          {f(total, total > 36.9 ? 0 : 1)}
           <span style={{ fontSize: 60, color: C.inkSoft, marginLeft: 10 }}>u</span>
         </div>
-        <div style={{ fontSize: 40, fontWeight: 600, color: C.inkSoft }}>al día de media</div>
+        <div style={{ fontSize: 40, fontWeight: 600, color: C.inkSoft }}>{t.perDay}</div>
       </div>
       <div style={{ marginTop: 34, height: 26, borderRadius: 13, background: "rgba(18,28,52,0.07)", display: "flex", overflow: "hidden" }}>
         <div style={{ width: `${(rap / sum) * 100}%`, background: C.burgundy }} />
@@ -94,8 +97,8 @@ const AverageCard: React.FC<{ at: number; out: number; swap: number }> = ({ at, 
       </div>
       <div style={{ marginTop: 28, display: "flex", gap: 64 }}>
         {[
-          { c: C.burgundy, l: "Rápida", v: rap },
-          { c: C.amber, l: "Lenta", v: len },
+          { c: C.burgundy, l: t.rapid, v: rap },
+          { c: C.amber, l: t.basal, v: len },
         ].map((x) => (
           <div key={x.l}>
             <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 32, fontWeight: 600, color: C.inkSoft }}>
@@ -103,7 +106,7 @@ const AverageCard: React.FC<{ at: number; out: number; swap: number }> = ({ at, 
               {x.l}
             </div>
             <div style={{ fontSize: 56, fontWeight: 800, color: C.ink, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.02em" }}>
-              {fmt(x.v)} u
+              {f(x.v)} u
             </div>
           </div>
         ))}
@@ -117,12 +120,13 @@ const MISSED = new Set([7, 10]);
 
 const BasalCard: React.FC<{ at: number; out: number }> = ({ at, out }) => {
   const frame = useCurrentFrame();
+  const t = useT();
   const cap = interpolate(frame, [at + 56, at + 76], [0, 1], { ...clamp, easing: EASE_OUT });
   return (
     <Card at={at} out={out}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-        <div style={{ fontSize: 48, fontWeight: 800, color: C.ink, letterSpacing: "-0.02em" }}>Insulina lenta</div>
-        <div style={{ fontSize: 30, fontWeight: 600, color: C.inkSoft }}>Últimos 14 días</div>
+        <div style={{ fontSize: 48, fontWeight: 800, color: C.ink, letterSpacing: "-0.02em" }}>{t.basalTitle}</div>
+        <div style={{ fontSize: 30, fontWeight: 600, color: C.inkSoft }}>{t.last14}</div>
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", marginTop: 36 }}>
         {DAYS.map((d, i) => {
@@ -151,8 +155,8 @@ const BasalCard: React.FC<{ at: number; out: number }> = ({ at, out }) => {
         })}
       </div>
       <div style={{ opacity: cap, translate: `0px ${(1 - cap) * 14}px`, marginTop: 30 }}>
-        <div style={{ fontSize: 46, fontWeight: 700, color: C.ink }}>Puesta 12 de 14 días</div>
-        <div style={{ fontSize: 34, fontWeight: 700, color: "#C0261A", marginTop: 8 }}>Sin ponerla: mar 3, vie 6</div>
+        <div style={{ fontSize: 46, fontWeight: 700, color: C.ink }}>{t.taken}</div>
+        <div style={{ fontSize: 34, fontWeight: 700, color: "#C0261A", marginTop: 8 }}>{t.notTaken}</div>
       </div>
     </Card>
   );
@@ -164,14 +168,15 @@ const LENTA = [16, 16, 16, 17, 16, 16, 17, 0, 16, 17, 0, 16, 17, 18];
 
 const BarsCard: React.FC<{ at: number; out: number }> = ({ at, out }) => {
   const frame = useCurrentFrame();
+  const t = useT();
   const max = 48;
   const chartH = 190;
   const lineIn = interpolate(frame, [at + 44, at + 66], [0, 1], { ...clamp, easing: EASE_OUT });
   return (
     <Card at={at} out={out}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-        <div style={{ fontSize: 48, fontWeight: 800, color: C.ink, letterSpacing: "-0.02em" }}>Total por día</div>
-        <div style={{ fontSize: 30, fontWeight: 600, color: C.inkSoft }}>Media: 37 u al día</div>
+        <div style={{ fontSize: 48, fontWeight: 800, color: C.ink, letterSpacing: "-0.02em" }}>{t.totalPerDay}</div>
+        <div style={{ fontSize: 30, fontWeight: 600, color: C.inkSoft }}>{t.avg37}</div>
       </div>
       <div style={{ position: "relative", marginTop: 36, height: chartH, display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
         {RAPIDA.map((r, i) => {
@@ -200,11 +205,11 @@ const BarsCard: React.FC<{ at: number; out: number }> = ({ at, out }) => {
       <div style={{ marginTop: 26, display: "flex", gap: 48, fontSize: 30, fontWeight: 600, color: C.inkSoft }}>
         <span>
           <span style={{ display: "inline-block", width: 18, height: 18, borderRadius: 9, background: C.burgundy, marginRight: 12 }} />
-          Rápida
+          {t.rapid}
         </span>
         <span>
           <span style={{ display: "inline-block", width: 18, height: 18, borderRadius: 9, background: C.amber, marginRight: 12 }} />
-          Lenta
+          {t.basal}
         </span>
       </div>
     </Card>
@@ -214,6 +219,8 @@ const BarsCard: React.FC<{ at: number; out: number }> = ({ at, out }) => {
 export const Demo: React.FC = () => {
   const frame = useCurrentFrame();
   const v = useIsVertical();
+  const t = useT();
+  const lang = useLang();
   const phoneW = v ? 360 : 400;
   const scale = phoneW / 1080;
   const phoneIn = interpolate(frame, [0, 30], [0, 1], { ...clamp, easing: EASE_OUT });
@@ -254,17 +261,17 @@ export const Demo: React.FC = () => {
         <div style={{ position: "absolute", left: 0, right: 0, top: v ? 120 : 190 }}>
           <Reveal at={6} out={head1Out} y={40}>
             <div style={{ fontSize: v ? 92 : 104, fontWeight: 800, color: C.ink, letterSpacing: "-0.04em", lineHeight: 1.02, textAlign: v ? "center" : "left" }}>
-              Abres, eliges
+              {t.demoT1a}
               <br />
-              la dosis y <span style={{ color: C.burgundy }}>listo.</span>
+              {t.demoT1b}<span style={{ color: C.burgundy }}>{t.demoT1c}</span>
             </div>
           </Reveal>
           {!v && (
             <Reveal at={0} out={head1Out - 4} y={0} dur={1}>
               <div style={{ marginTop: 74, display: "flex", flexDirection: "column", gap: 34 }}>
-                <Step n={1} text="Elige la insulina" at={34} end={128} />
-                <Step n={2} text="Marca la dosis" at={128} end={186} />
-                <Step n={3} text="Registra el pinchazo" at={186} end={232} />
+                <Step n={1} text={t.step1} at={34} end={128} />
+                <Step n={2} text={t.step2} at={128} end={186} />
+                <Step n={3} text={t.step3} at={186} end={232} />
               </div>
             </Reveal>
           )}
@@ -278,9 +285,9 @@ export const Demo: React.FC = () => {
           style={{ position: "absolute", left: 0, right: 0, top: v ? 120 : 120 }}
         >
           <div style={{ fontSize: v ? 84 : 88, fontWeight: 800, color: C.ink, letterSpacing: "-0.04em", lineHeight: 1.04, textAlign: v ? "center" : "left" }}>
-            Y ves lo que
+            {t.demoT2a}
             <br />
-            te pones <span style={{ color: C.burgundy }}>de verdad.</span>
+            {t.demoT2b}<span style={{ color: C.burgundy }}>{t.demoT2c}</span>
           </div>
         </Reveal>
         {!v && <div style={{ position: "absolute", left: 0, right: 0, top: 410 }}>{cards}</div>}
@@ -293,9 +300,9 @@ export const Demo: React.FC = () => {
             <Reveal at={0} out={head1Out - 4} y={0} dur={1}>
               <div style={{ position: "relative", height: 90 }}>
                 {[
-                  { n: 1, t: "Elige la insulina", a: 34, e: 128 },
-                  { n: 2, t: "Marca la dosis", a: 128, e: 186 },
-                  { n: 3, t: "Registra el pinchazo", a: 186, e: 232 },
+                  { n: 1, t: t.step1, a: 34, e: 128 },
+                  { n: 2, t: t.step2, a: 128, e: 186 },
+                  { n: 3, t: t.step3, a: 186, e: 232 },
                 ].map((st) => {
                   const o = interpolate(frame, [st.a, st.a + 12, st.e - 8, st.e], [0, 1, 1, 0], clamp);
                   return (
@@ -340,7 +347,7 @@ export const Demo: React.FC = () => {
         <Phone width={phoneW}>
           <Sequence from={A_FROM} durationInFrames={A_LEN + 12} layout="none">
             <Video
-              src={staticFile("clips/a.mp4")}
+              src={staticFile(`clips/a-${lang}.mp4`)}
               muted
               objectFit="cover"
               style={{ width: "100%", height: "100%", position: "absolute", inset: 0 }}
@@ -349,7 +356,7 @@ export const Demo: React.FC = () => {
           <div style={{ position: "absolute", inset: 0, opacity: bIn }}>
             <Sequence from={B_FROM} durationInFrames={B_LEN + 2} layout="none">
               <Video
-                src={staticFile("clips/b.mp4")}
+                src={staticFile(`clips/b-${lang}.mp4`)}
                 muted
                 objectFit="cover"
                 style={{ width: "100%", height: "100%", position: "absolute", inset: 0 }}

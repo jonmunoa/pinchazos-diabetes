@@ -9,6 +9,7 @@ import { Medico } from "./scenes/Medico";
 import { Datos } from "./scenes/Datos";
 import { Cierre } from "./scenes/Cierre";
 import { EASE_IN_OUT } from "./theme";
+import { Lang, LangContext } from "./i18n";
 
 const T = 14;
 const timing = linearTiming({ durationInFrames: T, easing: EASE_IN_OUT });
@@ -32,8 +33,8 @@ const WHOOSH_AT = (() => {
   return a;
 })();
 
-export const Presentacion: React.FC = () => (
-  <>
+export const Presentacion: React.FC<{ lang?: Lang }> = ({ lang = "es" }) => (
+  <LangContext.Provider value={lang}>
     <TransitionSeries>
       <TransitionSeries.Sequence name="Portada" durationInFrames={HOOK}>
         <Hook />
@@ -60,5 +61,5 @@ export const Presentacion: React.FC = () => (
         <Audio src={whoosh} volume={0.18} />
       </Sequence>
     ))}
-  </>
+  </LangContext.Provider>
 );
