@@ -15,8 +15,12 @@ object CopiaSeguridad {
     const val VERSION = 1
     const val TIPO = "application/json"
 
-    /** Tipos con los que los gestores de archivos pueden marcar un .json. */
-    val TIPOS_IMPORTABLES = arrayOf(TIPO, "text/plain", "application/octet-stream")
+    /**
+     * Al restaurar se deja elegir cualquier archivo: según por dónde haya llegado (WhatsApp, correo, Drive…) el
+     * .json puede venir marcado con casi cualquier tipo y el selector lo dejaría gris. Lo que no sea una copia
+     * válida lo rechaza [leer] con su mensaje.
+     */
+    val TIPOS_IMPORTABLES = arrayOf("*/*")
 
     private const val APP = "pinchazos"
 
